@@ -20,8 +20,7 @@ export default function Step1Screening({ formData, updateFormData, onNext }: Ste
                 We need some quick information,<br />
                 to see if you're eligible for VITA services.
             </Text>
-
-            {/* Three side-by-side dropdowns matching your wireframe */}
+            
             <Group grow w="100%" gap="sm">
                 <Select
                     placeholder="Income"
@@ -57,7 +56,6 @@ export default function Step1Screening({ formData, updateFormData, onNext }: Ste
                 />
             </Group>
 
-            {/* Checkboxes matching your wireframe */}
             <Stack gap="sm">
                 <Checkbox
                     label="Yes, I have a disability."
