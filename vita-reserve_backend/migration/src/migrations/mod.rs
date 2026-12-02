@@ -1,1 +1,2 @@
 pub mod m20261201_170829_initial_db;
+pub mod m20261202_142827_add_site_coordinators;

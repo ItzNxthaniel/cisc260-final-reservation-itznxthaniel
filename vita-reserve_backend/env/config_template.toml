@@ -1,2 +1,13 @@
+[listener]
+protocol = "http"
+ip = "127.0.0.1"
+api_port = "8080"
+main_port = "8081"
+
 [database]
 db_name = "my_db_name"
+
+[discord]
+client_id = ""
+client_secret = ""
+scopes = []

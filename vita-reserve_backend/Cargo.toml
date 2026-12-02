@@ -11,3 +11,6 @@ serde = { version = "1.0.229", features = ["derive"] }
 sea-orm = { version = "2.0.4", features = [ "sqlx-sqlite", "runtime-tokio"] }
 toml = "1.2.3+spec-1.1.0"
 migration = { path = "migration" }
+tower-http = { version = "0.7.1", features = ["cors"] }
+axum-extra = { version = "0.12.6", features = ["cookie"]}
+urlencoding = "2.1.3"

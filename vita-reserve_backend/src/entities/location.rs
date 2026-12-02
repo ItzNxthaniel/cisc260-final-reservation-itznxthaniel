@@ -15,6 +15,8 @@ pub struct Model {
 pub enum Relation {
     #[sea_orm(has_many = "super::exception::Entity")]
     Exception,
+    #[sea_orm(has_many = "super::site_coordinator_location::Entity")]
+    SiteCoordinatorLocation,
     #[sea_orm(has_many = "super::time_block::Entity")]
     TimeBlock,
 }
@@ -25,9 +27,28 @@ impl Related<super::exception::Entity> for Entity {
     }
 }
 
+impl Related<super::site_coordinator_location::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::SiteCoordinatorLocation.def()
+    }
+}
+
 impl Related<super::time_block::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::TimeBlock.def()
+    }
+}
+
+impl Related<super::site_coordinator::Entity> for Entity {
+    fn to() -> RelationDef {
+        super::site_coordinator_location::Relation::SiteCoordinator.def()
+    }
+    fn via() -> Option<RelationDef> {
+        Some(
+            super::site_coordinator_location::Relation::Location
+                .def()
+                .rev(),
+        )
     }
 }
 

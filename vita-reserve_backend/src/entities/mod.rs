@@ -7,4 +7,6 @@ pub mod client;
 pub mod exception;
 pub mod household;
 pub mod location;
+pub mod site_coordinator;
+pub mod site_coordinator_location;
 pub mod time_block;

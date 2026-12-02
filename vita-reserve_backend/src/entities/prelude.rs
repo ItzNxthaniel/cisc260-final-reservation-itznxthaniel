@@ -5,4 +5,6 @@ pub use super::client::Entity as Client;
 pub use super::exception::Entity as Exception;
 pub use super::household::Entity as Household;
 pub use super::location::Entity as Location;
+pub use super::site_coordinator::Entity as SiteCoordinator;
+pub use super::site_coordinator_location::Entity as SiteCoordinatorLocation;
 pub use super::time_block::Entity as TimeBlock;
