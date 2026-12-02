@@ -1,6 +1,7 @@
 mod routes;
 mod structs;
 mod database;
+mod entities;
 
 use axum::{
     Router,
