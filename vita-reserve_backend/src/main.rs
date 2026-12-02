@@ -32,9 +32,12 @@ async fn main() {
     let api_url = state.config.get_url("api");
 
     let app = Router::new()
+        // Public Routes
         .route("/", get(|| async { "The API is alive and well." }))
-        .route("/screen", post(routes::screen))
         .nest("/auth", routes::auth::auth_routes())
+        .route("/screen", post(routes::screen))
+        // Protected Routes
+        .route("/@me", get(routes::get_me))
         .layer(cors)
         .with_state(state);
 

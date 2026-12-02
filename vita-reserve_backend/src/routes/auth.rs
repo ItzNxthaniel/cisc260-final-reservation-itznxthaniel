@@ -140,6 +140,9 @@ pub async fn callback(
         &EncodingKey::from_secret(state.config.jwt_secret.as_bytes()).expect("Invalid key")
     ).map_err(|_| AppError::InternalServerError(IseEnum::Unknown))?;
 
+    let mut remove_cookie = Cookie::from("oauth_state");
+    remove_cookie.set_path("/");
+
     let session_cookie = Cookie::build(("session", token))
         .path("/")
         .http_only(true)
@@ -147,8 +150,9 @@ pub async fn callback(
         .max_age(Duration::hours(24))
         .build();
 
+
     let update_jar = jar
-        .remove(Cookie::from("oauth_state"))
+        .remove(remove_cookie)
         .add(session_cookie);
 
     Ok((update_jar, Redirect::to(&state.config.get_url("main"))))
