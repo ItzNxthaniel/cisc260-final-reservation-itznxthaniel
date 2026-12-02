@@ -1,5 +1,8 @@
-use axum::{Json, Router};
-use axum::routing::get;
+use axum::{
+    routing::get,
+    Json,
+    Router
+};
 use serde_json::{Value, json};
 use crate::structs::AppState;
 
