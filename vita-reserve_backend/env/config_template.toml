@@ -1,4 +1,6 @@
-[listener]
+jwt_secret = ""
+
+[listeners]
 protocol = "http"
 ip = "127.0.0.1"
 api_port = "8080"

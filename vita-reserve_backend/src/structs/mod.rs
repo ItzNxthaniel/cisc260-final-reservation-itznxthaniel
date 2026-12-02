@@ -1,9 +1,9 @@
 pub mod config;
 pub mod error;
+pub mod db;
 
-use sea_orm::DatabaseConnection;
-pub use error::AppError;
 pub use config::Config;
+use sea_orm::DatabaseConnection;
 
 #[derive(Clone)]
 pub struct AppState {

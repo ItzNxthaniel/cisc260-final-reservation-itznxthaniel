@@ -1,6 +1,8 @@
-use std::fs::File;
-use std::io::Read;
-use std::process::exit;
+use std::{
+    fs::File,
+    io::Read,
+    process::exit,
+};
 use serde::Deserialize;
 
 const DEFAULT_CONFIG_FILE: &str = "env/config.toml";
@@ -22,11 +24,12 @@ pub struct Database {
 pub struct Discord {
     pub client_id: String,
     pub client_secret: String,
-    pub scope: Vec<String>
+    pub scopes: Vec<String>
 }
 
 #[derive(Deserialize, Clone)]
 pub struct Config {
+    pub jwt_secret: String,
     pub listeners: Listeners,
     pub database: Database,
     pub discord: Discord,

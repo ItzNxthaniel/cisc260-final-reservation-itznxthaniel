@@ -6,7 +6,7 @@ use sea_orm::entity::prelude::*;
 #[sea_orm(table_name = "site_coordinator")]
 pub struct Model {
     #[sea_orm(primary_key, auto_increment = false)]
-    pub discord_id: i64,
+    pub discord_id: String,
     pub email: String,
     pub all_locations: bool,
 }

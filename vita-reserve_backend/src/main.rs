@@ -1,20 +1,18 @@
 mod routes;
 mod structs;
-mod database;
 mod entities;
 
 use axum::{
     Router,
     http::Method,
-    routing::{
-        get,
-        post
-    }
+    routing::{get, post},
 };
 use sea_orm::DatabaseConnection;
 use tower_http::cors::CorsLayer;
-use structs::{Config, AppState};
-use database::db;
+
+use structs::{
+    db, AppState, Config
+};
 
 #[tokio::main]
 async fn main() {
@@ -31,16 +29,19 @@ async fn main() {
         .allow_credentials(true)
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE]);
 
+    let api_url = state.config.get_url("api");
+
     let app = Router::new()
         .route("/", get(|| async { "The API is alive and well." }))
         .route("/screen", post(routes::screen))
-        .nest("/auth", routes::auth::create_router())
+        .nest("/auth", routes::auth::auth_routes())
         .layer(cors)
         .with_state(state);
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:8080").await
+    let listener = tokio::net::TcpListener::bind(&api_url.replace("http://", "")).await
         .expect("Failed to bind to port");
 
+    println!("API is running on: {}", api_url);
     axum::serve(listener, app).await
         .expect("Failed to serve API");
 }

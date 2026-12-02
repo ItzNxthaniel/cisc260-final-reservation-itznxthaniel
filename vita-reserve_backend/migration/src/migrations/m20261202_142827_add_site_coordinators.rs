@@ -15,7 +15,7 @@ impl MigrationTrait for Migration {
             Table::create()
                 .table(SiteCoordinator::Table)
                 .if_not_exists()
-                .col(big_integer(SiteCoordinator::DiscordId).not_null().primary_key())
+                .col(string(SiteCoordinator::DiscordId).not_null().primary_key())
                 .col(string(SiteCoordinator::Email).not_null())
                 .col(boolean(SiteCoordinator::AllLocations).not_null().default(false))
                 .to_owned()
@@ -25,7 +25,7 @@ impl MigrationTrait for Migration {
             Table::create()
                 .table(SiteCoordinatorLocation::Table)
                 .if_not_exists()
-                .col(big_integer(SiteCoordinatorLocation::SiteCoordinatorDiscordId).not_null())
+                .col(string(SiteCoordinatorLocation::SiteCoordinatorDiscordId).not_null())
                 .col(big_integer(SiteCoordinatorLocation::LocationId).not_null())
                 .primary_key(
                     Index::create()
