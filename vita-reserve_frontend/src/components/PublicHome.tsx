@@ -1,6 +1,6 @@
 import { Button, Center, Container, Paper, Stack, Title, Text, Anchor } from "@mantine/core";
 import { useState } from "react";
-import BookingWizard from "./BookingWizard.tsx";
+import BookingWizard from "./PublicHome/BookingWizard.tsx";
 
 type ActiveScreen = 'welcome' | 'booking_wizard';
 

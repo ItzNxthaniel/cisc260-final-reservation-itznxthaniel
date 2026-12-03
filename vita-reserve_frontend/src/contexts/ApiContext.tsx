@@ -34,7 +34,6 @@ export function ApiProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoadingAuth(false));
   }, []);
 
-  //@ts-ignore
   const checkScreening = async (payload: ScreeningPayload): Promise<boolean> => {
     const res = await fetch("/api/screen", {
       method: "POST",
@@ -42,7 +41,7 @@ export function ApiProvider({ children }: { children: ReactNode }) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify(payload)
-    });
+    })
 
     if (!res.ok) throw new Error("Failed to check screening");
 

@@ -13,16 +13,13 @@ pub struct ScreenObject {
 }
 
 pub async fn screen(Json(payload): Json<ScreenObject>) -> Json<Value> {
-    let eligible: bool = match payload {
-        _ if !payload.over_income => true,
-        _ if payload.over_age => true,
-        _ if !payload.english_speaking => true,
-        _ if payload.has_disability => true,
-        _ if payload.is_veteran => true,
-        _ => false
-    };
+    let eligible: bool = !payload.over_income
+        || payload.over_age
+        || !payload.english_speaking
+        || payload.has_disability
+        || payload.is_veteran;
 
     Json(json!({
-        "eligible": eligible,
+        "isEligible": eligible,
     }))
 }

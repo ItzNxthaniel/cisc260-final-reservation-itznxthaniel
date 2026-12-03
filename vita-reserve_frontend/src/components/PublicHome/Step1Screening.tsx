@@ -1,18 +1,57 @@
 import { Stack, Group, Select, Checkbox, Button, Text, Alert } from '@mantine/core';
-import type { BookingFormData } from '../types';
+import type { BookingFormData } from '../../types.ts';
+import {useApi} from "../../contexts/ApiContext.tsx";
+import {type Dispatch, type SetStateAction, useState} from "react";
+import { type BookingError } from "./BookingWizard.tsx";
 
 interface Step1Props {
     formData: BookingFormData;
     updateFormData: (newFields: Partial<BookingFormData>) => void;
+    setIsLoading: Dispatch<SetStateAction<boolean>>;
+    setBookingError: Dispatch<SetStateAction<BookingError | null>>;
     onNext: () => void;
 }
 
-export default function Step1Screening({ formData, updateFormData, onNext }: Step1Props) {
-    const isIneligible = formData.incomeRange === 'over_82k';
+export default function Step1Screening({ formData, updateFormData, setIsLoading, setBookingError, onNext }: Step1Props) {
+    const { checkScreening } = useApi();
+
     const isComplete =
         formData.incomeRange !== null &&
         formData.ageRange !== null &&
         formData.language !== null;
+
+    const handleSubmit = async () => {
+        setIsLoading(true);
+        setBookingError(null);
+
+        try {
+            const eligible = await checkScreening({
+                overIncome: formData.incomeRange === "over_82k",
+                overAge: formData.ageRange === "60_plus",
+                englishSpeaking: formData.language !== "esl",
+                hasDisability: formData.hasDisability,
+                isVeteran: formData.isVeteran
+            })
+
+            if (eligible) {
+                onNext()
+            } else {
+                setBookingError({
+                    title: "You are not eligible for VITA services.",
+                    color: "red",
+                    message: "Please contact your local VITA site for more information."
+                });
+            }
+        } catch {
+            setBookingError({
+                title: "Internal Server Error",
+                color: "orange",
+                message: "An error occurred while checking eligibility."
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    }
 
     return (
         <Stack align="center" gap="lg" w="100%">
@@ -69,18 +108,12 @@ export default function Step1Screening({ formData, updateFormData, onNext }: Ste
                 />
             </Stack>
 
-            {isIneligible && (
-                <Alert color="red" title="Not Eligible for VITA" w="100%">
-                    Free VITA tax preparation is available for households earning $82,000 or less.
-                </Alert>
-            )}
-
             <Button
                 size="md"
                 color="#002b5c"
                 px="xl"
-                disabled={!isComplete || isIneligible}
-                onClick={onNext}
+                disabled={!isComplete}
+                onClick={handleSubmit}
             >
                 Submit
             </Button>
