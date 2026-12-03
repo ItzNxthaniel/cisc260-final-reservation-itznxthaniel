@@ -9,5 +9,9 @@ use crate::structs::{
 pub async fn get_me(
     AuthenticatedCoordinator(coordinator): AuthenticatedCoordinator,
 ) -> Result<Json<Value>, AppError> {
-    Ok(Json(json!(coordinator)))
+    Ok(Json(json!({
+        "discord_id": coordinator.discord_id,
+        "name": coordinator.name,
+        "all_locations": coordinator.all_locations
+    })))
 }

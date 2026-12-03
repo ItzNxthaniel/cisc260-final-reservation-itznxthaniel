@@ -2,12 +2,12 @@
 
 use sea_orm::entity::prelude::*;
 
-#[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel, serde::Deserialize, serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "site_coordinator")]
 pub struct Model {
     #[sea_orm(primary_key, auto_increment = false)]
     pub discord_id: String,
-    pub email: String,
+    pub name: String,
     pub all_locations: bool,
 }
 
