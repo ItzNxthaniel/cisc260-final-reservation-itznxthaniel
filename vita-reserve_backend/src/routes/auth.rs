@@ -155,7 +155,9 @@ pub async fn callback(
         .remove(remove_cookie)
         .add(session_cookie);
 
-    Ok((update_jar, Redirect::to(&state.config.get_url("main"))))
+    let coordinator_uri = format!("{}/coordinator", state.config.get_url("main"));
+
+    Ok((update_jar, Redirect::to(&coordinator_uri)))
 }
 
 pub async fn logout(

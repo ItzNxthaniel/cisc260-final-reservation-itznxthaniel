@@ -9,7 +9,7 @@ pub struct ScreenObject {
     over_age: bool,
     english_speaking: bool,
     has_disability: bool,
-    military_or_veteran: bool
+    is_veteran: bool
 }
 
 pub async fn screen(Json(payload): Json<ScreenObject>) -> Json<Value> {
@@ -18,7 +18,7 @@ pub async fn screen(Json(payload): Json<ScreenObject>) -> Json<Value> {
         _ if payload.over_age => true,
         _ if !payload.english_speaking => true,
         _ if payload.has_disability => true,
-        _ if payload.military_or_veteran => true,
+        _ if payload.is_veteran => true,
         _ => false
     };
 

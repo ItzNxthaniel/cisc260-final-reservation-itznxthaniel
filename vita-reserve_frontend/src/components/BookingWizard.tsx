@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import {Paper, Stack, Title, Anchor, Button, Text, Stepper} from '@mantine/core';
+import { Paper, Stack, Title, Button, Text, Stepper } from '@mantine/core';
 import type { BookingFormData } from '../types';
 import Step1Screening from './Step1Screening';
 
@@ -15,12 +15,7 @@ const INITIAL_FORM_DATA: BookingFormData = {
     phone: '',
     zipCode: '',
 };
-
-interface BookingWizardProps {
-    onCoordinatorLogin: () => void;
-}
-
-export default function BookingWizard({ onCoordinatorLogin }: BookingWizardProps) {
+export default function BookingWizard() {
     const [active, setActive] = useState<number>(0);
     const [highestStepVisited, setHighestStepVisited] = useState<number>(0);
     const [formData, setFormData] = useState<BookingFormData>(INITIAL_FORM_DATA);
@@ -89,17 +84,6 @@ export default function BookingWizard({ onCoordinatorLogin }: BookingWizardProps
                         allowStepSelect={shouldAllowStepSelect(3)}
                     />
                 </Stepper>
-
-                <Anchor
-                    component="button"
-                    type="button"
-                    size="sm"
-                    c="dimmed"
-                    mt="sm"
-                    onClick={onCoordinatorLogin}
-                >
-                    Site Coordinators: Login Here
-                </Anchor>
             </Stack>
         </Paper>
     );
