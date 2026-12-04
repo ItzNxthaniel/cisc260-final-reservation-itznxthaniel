@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-interface Coordinator {
+export interface Coordinator {
   discord_id: string;
   name: string;
   all_locations: boolean;
 }
 
-interface ScreeningPayload {
+export interface ScreeningPayload {
   overIncome: boolean;
   overAge: boolean;
   englishSpeaking: boolean;
@@ -17,7 +17,6 @@ interface ScreeningPayload {
 interface ApiContextType {
   coordinator: Coordinator | null;
   loadingAuth: boolean;
-  checkScreening: (payload: ScreeningPayload) => Promise<boolean>;
 }
 
 const ApiContext = createContext<ApiContextType | null>(null);
@@ -34,23 +33,8 @@ export function ApiProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoadingAuth(false));
   }, []);
 
-  const checkScreening = async (payload: ScreeningPayload): Promise<boolean> => {
-    const res = await fetch("/api/screen", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    })
-
-    if (!res.ok) throw new Error("Failed to check screening");
-
-    const data: { isEligible: boolean } = await res.json();
-    return data.isEligible;
-  };
-
   return (
-    <ApiContext.Provider value={{ coordinator, loadingAuth, checkScreening }}>
+    <ApiContext.Provider value={{ coordinator, loadingAuth }}>
       {children}
     </ApiContext.Provider>
   );

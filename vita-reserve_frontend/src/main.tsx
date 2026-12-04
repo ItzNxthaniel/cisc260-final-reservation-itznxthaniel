@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MantineProvider } from "@mantine/core";
-import { ApiProvider } from "./contexts/ApiContext.tsx";
+import { ApiProvider } from "./api/ApiContext.tsx";
 import App from './App.tsx'
 import '@mantine/core/styles.css';
 

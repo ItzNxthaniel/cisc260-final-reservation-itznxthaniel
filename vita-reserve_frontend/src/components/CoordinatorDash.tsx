@@ -1,19 +1,8 @@
-import {
-    Center,
-    Container,
-    Paper,
-    Stack,
-    Title,
-    Text,
-    Button,
-    Space,
-    Loader,
-    Anchor,
-    Group,
-    AppShellNavbar
-} from "@mantine/core";
-import { useEffect } from "react";
-import { useApi } from "../contexts/ApiContext.tsx";
+import {Center, Text, Loader, Anchor, Group, AppShell, Title, Stack, Container} from "@mantine/core";
+import {useEffect} from "react";
+import { useApi } from "../api/ApiContext.tsx";
+import { Link } from "react-router";
+import { CoordinatorWizard } from "./Coordinators";
 
 export default function CoordinatorDash() {
 	const { coordinator, loadingAuth } = useApi();
@@ -25,6 +14,8 @@ export default function CoordinatorDash() {
 		    window.location.href = "/api/auth/login";
 	    }
 	}, [loadingAuth, coordinator]);
+
+
 
 	if (loadingAuth || !coordinator) return (
 		<Center mih="85vh">
@@ -39,36 +30,29 @@ export default function CoordinatorDash() {
 	else welcome_message = "Good Evening";
 
     return (
-        <Container size="lg" py="sm">
-            
+        <AppShell header={{height: 60}}>
+            <AppShell.Header>
+                <Group h="100%" px="md" justify="space-between">
+                    <Text>Site Coordinator Dashboard</Text>
+                    <Anchor href="/api/auth/logout" size="sm" c="dimmed">
+                        Logout
+                    </Anchor>
+                </Group>
+            </AppShell.Header>
 
-            <Title ta="center">{welcome_message}, {coordinator.name}!</Title>
-            <Title ta="center" order={2}>Site Coordinator Dashboard</Title>
+            <AppShell.Main>
+                <Container size="xl" py="xl">
+                    <Stack h="calc(100vh - 60px - 64px)" justify="center" align="flex-start">
+                        <Stack dir="column" gap="0px">
+                            <Title order={1}>{welcome_message}, <Text span inherit c="#002b5c">{coordinator.name}</Text>!</Title>
+                            {/* TODO: CALL API TO GET APPOINTMENTS. */}
+                            <Text>There are <Text span fw={600} c="#002b5c">0</Text> appointments coming up today.</Text>
+                        </Stack>
 
-
-            <Center mih="85vh">
-
-                <Stack gap="5px">
-                    <Button>View Appointments</Button>
-                    {coordinator && (<Button>Manage Site</Button>)}
-                    {coordinator.all_locations && (<Button>Manage Site Coordinators</Button>)}
-                </Stack>
-
-                <Anchor
-                    component="button"
-                    type="button"
-                    size="sm"
-                    c="dimmed"
-                    mt="md"
-                    pos="absolute"
-                    bottom="10px"
-                    onClick={() => {
-                        window.location.href = "/";
-                    }}
-                >
-                    Go back to Home
-                </Anchor>
-            </Center>
-        </Container>
-  )
+                        <CoordinatorWizard coordinator={coordinator} />
+                    </Stack>
+                </Container>
+            </AppShell.Main>
+        </AppShell>
+    )
 }

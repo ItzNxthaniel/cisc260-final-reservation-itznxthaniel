@@ -1,8 +1,9 @@
-import { Stack, Group, Select, Checkbox, Button, Text, Alert } from '@mantine/core';
+import { Stack, Group, Select, Checkbox, Button, Text } from '@mantine/core';
 import type { BookingFormData } from '../../types.ts';
-import {useApi} from "../../contexts/ApiContext.tsx";
-import {type Dispatch, type SetStateAction, useState} from "react";
+import type {Dispatch, SetStateAction} from "react";
 import { type BookingError } from "./BookingWizard.tsx";
+import {useApiQuery} from "../../api/useApiQuery.ts";
+import {vitaApi} from "../../api/vitaApi.ts";
 
 interface Step1Props {
     formData: BookingFormData;
@@ -13,8 +14,6 @@ interface Step1Props {
 }
 
 export default function Step1Screening({ formData, updateFormData, setIsLoading, setBookingError, onNext }: Step1Props) {
-    const { checkScreening } = useApi();
-
     const isComplete =
         formData.incomeRange !== null &&
         formData.ageRange !== null &&
@@ -25,13 +24,15 @@ export default function Step1Screening({ formData, updateFormData, setIsLoading,
         setBookingError(null);
 
         try {
-            const eligible = await checkScreening({
-                overIncome: formData.incomeRange === "over_82k",
-                overAge: formData.ageRange === "60_plus",
-                englishSpeaking: formData.language !== "esl",
-                hasDisability: formData.hasDisability,
-                isVeteran: formData.isVeteran
-            })
+            const { data: eligible } = useApiQuery(() => vitaApi.checkScreening(
+                {
+                    overIncome: formData.incomeRange === "over_82k",
+                    overAge: formData.ageRange === "60_plus",
+                    englishSpeaking: formData.language !== "esl",
+                    hasDisability: formData.hasDisability,
+                    isVeteran: formData.isVeteran
+                }
+            ))
 
             if (eligible) {
                 onNext()

@@ -1,6 +1,7 @@
 mod routes;
 mod structs;
 mod entities;
+mod util;
 
 use axum::{
     Router,
@@ -38,6 +39,9 @@ async fn main() {
         .route("/screen", post(routes::screen))
         // Protected Routes
         .route("/@me", get(routes::get_me))
+        .nest("/locations", routes::locations::locations_routes())
+        .nest("/coordinators", routes::coordinators::coordinators_routes())
+        .nest("/appointments", routes::appointments::appointments_routes())
         .layer(cors)
         .with_state(state);
 
