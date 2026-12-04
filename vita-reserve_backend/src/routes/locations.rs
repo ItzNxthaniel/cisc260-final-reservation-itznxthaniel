@@ -4,28 +4,24 @@ use axum::{
 
 };
 use axum::extract::State;
-use sea_orm::{EntityTrait, PaginatorTrait};
+use sea_orm::EntityTrait;
 use serde_json::{json, Value};
-use crate::entities::site_coordinator as Coordinator;
 use crate::structs::{
     AppState, AuthenticatedCoordinator,
     error::AppError
 };
+use crate::util::get_coordinator_locations;
 
 pub fn locations_routes() -> Router<AppState> {
     Router::new()
-        .route("/locations/count", get(get_locations_count))
+        .route("/count", get(get_locations_count))
 }
 
 pub async fn get_locations_count(
     State(state): State<AppState>,
     AuthenticatedCoordinator(coordinator): AuthenticatedCoordinator
 ) -> Result<Json<Value>, AppError> {
-    if !coordinator.all_locations {
-        return Err(AppError::Unauthorized);
-    }
+    let avail_locations = get_coordinator_locations(&state, coordinator).await?;
 
-    let count = Coordinator::Entity::find().count(&state.db).await?;
-
-    Ok(Json(json!({"count": count})))
+    Ok(Json(json!({"count": avail_locations.len()})))
 }

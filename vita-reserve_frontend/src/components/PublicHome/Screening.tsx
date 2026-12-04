@@ -1,9 +1,8 @@
 import { Stack, Group, Select, Checkbox, Button, Text } from '@mantine/core';
 import type { BookingFormData } from '../../types.ts';
-import type {Dispatch, SetStateAction} from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { type BookingError } from "./BookingWizard.tsx";
-import {useApiQuery} from "../../api/useApiQuery.ts";
-import {vitaApi} from "../../api/vitaApi.ts";
+import { vitaApi } from "../../api/vitaApi.ts";
 
 interface Step1Props {
     formData: BookingFormData;
@@ -13,7 +12,7 @@ interface Step1Props {
     onNext: () => void;
 }
 
-export default function Step1Screening({ formData, updateFormData, setIsLoading, setBookingError, onNext }: Step1Props) {
+export default function Screening({ formData, updateFormData, setIsLoading, setBookingError, onNext }: Step1Props) {
     const isComplete =
         formData.incomeRange !== null &&
         formData.ageRange !== null &&
@@ -24,7 +23,7 @@ export default function Step1Screening({ formData, updateFormData, setIsLoading,
         setBookingError(null);
 
         try {
-            const { data: eligible } = useApiQuery(() => vitaApi.checkScreening(
+            const eligible  = await vitaApi.checkScreening(
                 {
                     overIncome: formData.incomeRange === "over_82k",
                     overAge: formData.ageRange === "60_plus",
@@ -32,7 +31,7 @@ export default function Step1Screening({ formData, updateFormData, setIsLoading,
                     hasDisability: formData.hasDisability,
                     isVeteran: formData.isVeteran
                 }
-            ))
+            )
 
             if (eligible) {
                 onNext()
@@ -43,7 +42,8 @@ export default function Step1Screening({ formData, updateFormData, setIsLoading,
                     message: "Please contact your local VITA site for more information."
                 });
             }
-        } catch {
+        } catch (err) {
+            console.log(err);
             setBookingError({
                 title: "Internal Server Error",
                 color: "orange",

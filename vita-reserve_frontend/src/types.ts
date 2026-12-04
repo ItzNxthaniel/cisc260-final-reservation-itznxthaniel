@@ -8,7 +8,8 @@ export interface BookingFormData {
     locationId: number | null;
     timeBlockId: number | null;
 
-    fullName: string;
-    phone: string;
+    firstName: string;
+    lastName: string;
+    phoneNumber: string;
     zipCode: string;
 }

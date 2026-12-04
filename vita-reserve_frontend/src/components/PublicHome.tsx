@@ -22,7 +22,7 @@ export default function PublicHome() {
             <AppShell.Header>
                 <Group h="100%" px="md" justify="space-between">
                     <Group gap="lg">
-                        <Anchor component={Link} to="/" fw={600} underline="never">
+                        <Anchor href="/" fw={600} underline="hover">
                             Booking
                         </Anchor>
 
@@ -100,10 +100,10 @@ export default function PublicHome() {
                                 stepBody: {margin: 0}
                             }}
                         >
-                            <Stepper.Step label="Eligibilty Screening" />
-                            <Stepper.Step label="Information Gathering" />
-                            <Stepper.Step label="Appointment Selection" />
-                            <Stepper.Step label="Confirmation" />
+                            <Stepper.Step label="Eligibilty Screening" allowStepSelect={shouldAllowStepSelect(0)} />
+                            <Stepper.Step label="Information Gathering" allowStepSelect={shouldAllowStepSelect(1)} />
+                            <Stepper.Step label="Appointment Selection" allowStepSelect={shouldAllowStepSelect(2)} />
+                            <Stepper.Step label="Confirmation" allowStepSelect={shouldAllowStepSelect(3)} />
                         </Stepper>
                     )}
                 </Center>

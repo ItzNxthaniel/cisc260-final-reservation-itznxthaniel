@@ -1,7 +1,8 @@
-import {type SetStateAction, useState, type Dispatch} from 'react';
-import {Paper, Stack, Title, Button, Text, Stepper, Loader, Alert} from '@mantine/core';
+import { useState } from 'react';
+import { Paper, Stack, Title, Button, Text, Loader, Alert } from '@mantine/core';
 import type { BookingFormData } from '../../types.ts';
-import Step1Screening from './Step1Screening.tsx';
+import { Screening, ClientInformation } from './index.tsx';
+import AppointmentSelection from "./AppointmentSelection.tsx";
 
 const INITIAL_FORM_DATA: BookingFormData = {
     incomeRange: null,
@@ -11,8 +12,9 @@ const INITIAL_FORM_DATA: BookingFormData = {
     isVeteran: false,
     locationId: null,
     timeBlockId: null,
-    fullName: '',
-    phone: '',
+    firstName: '',
+    lastName: '',
+    phoneNumber: '+1',
     zipCode: '',
 };
 
@@ -28,7 +30,7 @@ interface BookingWizardProps {
 }
 
 export default function BookingWizard({ activeStep, handleStepChange }: BookingWizardProps) {
-    const [formData, setFormData] = useState<BookingFormData>(INITIAL_FORM_DATA);
+    const [ formData, setFormData ] = useState<BookingFormData>(INITIAL_FORM_DATA);
     const [ isLoading, setIsLoading ] = useState<boolean>(false);
     const [ bookingError, setBookingError ] = useState<BookingError | null>(null);
 
@@ -38,7 +40,7 @@ export default function BookingWizard({ activeStep, handleStepChange }: BookingW
 
     if (bookingError != null) {
         return (
-            <Paper p="xl" radius="lg" w="100%">
+            <Paper p="xl" radius="lg" w="50vw">
                 <Stack align="center" gap="lg">
                     <Title order={2} ta="center">
                         VITA APPOINTMENT SCHEDULER
@@ -75,23 +77,18 @@ export default function BookingWizard({ activeStep, handleStepChange }: BookingW
                     />
                 ) : (
                     <>
-                        {activeStep === 0 && <Step1Screening formData={formData}
-                                                         updateFormData={updateFormData}
-                                                         setIsLoading={setIsLoading}
-                                                         setBookingError={setBookingError}
-                                                         onNext={() => handleStepChange(1)} />
+                        {activeStep === 0 && <Screening formData={formData}
+                                                        updateFormData={updateFormData}
+                                                        setIsLoading={setIsLoading}
+                                                        setBookingError={setBookingError}
+                                                        onNext={() => handleStepChange(1)} />
                         }
-                        {activeStep === 1 && (
-                            <Stack align="center" gap="md" w="100%">
-                                <Text>Step 2: Location &amp; Time Selection (coming next)</Text>
-                                <Button variant="default" onClick={() => handleStepChange(0)}>
-                                    Back
-                                </Button>
-                            </Stack>
-                        )}
+
+                        {activeStep === 1 && <ClientInformation formData={formData} updateFormData={updateFormData} onNext={() => handleStepChange(2)} />}
+
+                        {activeStep === 2 && <AppointmentSelection formData={formData} updateFormData={updateFormData} onNext={() => handleStepChange(3)} />}
                     </>
                 )}
-
             </Stack>
         </Paper>
     )

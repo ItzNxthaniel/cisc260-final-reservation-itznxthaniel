@@ -15,13 +15,11 @@ export default function CoordinatorWizard({
 }: CoordinatorWizardProps) {
     const [activeScreen, setActiveScreen] = useState<ActiveScreen>('main');
     const { data: appointmentsCount } = useApiQuery(() => vitaApi.getCount('appointments'));
-    const { data: locationsCount } = useApiQuery(() => vitaApi.getCount('appointments'));
-    let { data: coordinatorsCount, error } = useApiQuery(
+    const { data: locationsCount } = useApiQuery(() => vitaApi.getCount('locations'));
+    let { data: coordinatorsCount } = useApiQuery(
         () => (coordinator.all_locations ? vitaApi.getCount('coordinators') : Promise.resolve(0)),
         [coordinator.all_locations]
     );
-
-    console.log('coordinatorCount: ', coordinatorsCount, error)
 
     if (activeScreen === 'main') {
         return (

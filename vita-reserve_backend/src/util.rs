@@ -5,7 +5,7 @@ use crate::entities::{
     site_coordinator_location as SiteCoordinatorLocation,
     site_coordinator as Coordinator,
 };
-use crate::structs::{AppState, AuthenticatedCoordinator};
+use crate::structs::{AppState};
 use crate::structs::error::AppError;
 pub async fn get_coordinator_locations(
     state: &AppState,

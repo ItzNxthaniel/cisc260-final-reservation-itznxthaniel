@@ -1,2 +1,3 @@
 export { default as BookingWizard } from "./BookingWizard";
-export { default as Step1Screening } from "./Step1Screening";
+export { default as Screening } from "./Screening.tsx";
+export { default as ClientInformation } from "./ClientInformation.tsx";

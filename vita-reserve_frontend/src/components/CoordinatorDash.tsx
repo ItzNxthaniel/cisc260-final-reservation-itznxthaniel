@@ -1,7 +1,6 @@
-import {Center, Text, Loader, Anchor, Group, AppShell, Title, Stack, Container} from "@mantine/core";
-import {useEffect} from "react";
+import {Center, Text, Loader, Anchor, Group, AppShell, Title, Stack, Container } from "@mantine/core";
+import { useEffect } from "react";
 import { useApi } from "../api/ApiContext.tsx";
-import { Link } from "react-router";
 import { CoordinatorWizard } from "./Coordinators";
 
 export default function CoordinatorDash() {
@@ -19,7 +18,7 @@ export default function CoordinatorDash() {
 
 	if (loadingAuth || !coordinator) return (
 		<Center mih="85vh">
-			<Loader color="#202020" />
+			<Loader color="#1F32C4" />
 		</Center>
 	)
 
@@ -44,9 +43,9 @@ export default function CoordinatorDash() {
                 <Container size="xl" py="xl">
                     <Stack h="calc(100vh - 60px - 64px)" justify="center" align="flex-start">
                         <Stack dir="column" gap="0px">
-                            <Title order={1}>{welcome_message}, <Text span inherit c="#002b5c">{coordinator.name}</Text>!</Title>
+                            <Title order={1}>{welcome_message}, <Text span inherit c="#1F32C4">{coordinator.name}</Text>!</Title>
                             {/* TODO: CALL API TO GET APPOINTMENTS. */}
-                            <Text>There are <Text span fw={600} c="#002b5c">0</Text> appointments coming up today.</Text>
+                            <Text>There are <Text span fw={600} c="#1F32C4">0</Text> appointments coming up today.</Text>
                         </Stack>
 
                         <CoordinatorWizard coordinator={coordinator} />
