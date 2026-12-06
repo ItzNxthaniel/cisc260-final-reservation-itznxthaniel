@@ -72,10 +72,10 @@ export default function BookingWizard({ activeStep, handleStepChange }: BookingW
                 </Title>
 
                 {isLoading ? (
-                    <Loader
-                        ta="center"
-                        color="#202020"
-                    />
+	                <Loader
+		                ta="center"
+		                color="#202020"
+	                />
                 ) : (
                     <>
                         {activeStep === 0 && <Screening formData={formData}

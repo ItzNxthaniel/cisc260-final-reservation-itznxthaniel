@@ -37,12 +37,12 @@ export default function AppointmentSelection({ formData, updateFormData, onNext 
                 <>
                     <Title order={4}>First: Let's choose a date.</Title>
                     <DatePicker
-                        fullWidth
                         bg={"#f5f5f5"}
                         bdrs={10}
                         firstDayOfWeek={0}
                         highlightToday
                         hideOutsideDates
+                        size="xl"
                         minDate={tomorrow}
                         maxDate={april15th}
                         value={formData.selectedDate}

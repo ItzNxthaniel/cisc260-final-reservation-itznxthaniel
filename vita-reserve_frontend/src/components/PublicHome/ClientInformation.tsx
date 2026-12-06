@@ -60,10 +60,10 @@ export default function ClientInformation({ formData, updateFormData, onNext }: 
             </Group>
 
             <Button
-                onClick={onNext}
-                disabled={!formData.firstName || !formData.lastName || !formData.phoneNumber || !formData.zipCode}
+	            onClick={onNext}
+	            disabled={!formData.firstName || !formData.lastName || !formData.phoneNumber || !formData.zipCode}
             >
-                Continue
+	            Continue
             </Button>
         </Stack>
     )

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Group, Paper, Stack, Title, Text } from "@mantine/core";
-import { type Coordinator } from "../../api/ApiContext.tsx";
+import type { Coordinator } from "../../types.ts";
+import { Locations, Coordinators } from "./";
 import { useApiQuery } from "../../api/useApiQuery.ts";
 import { vitaApi } from "../../api/vitaApi.ts";
-import Locations from "./Locations.tsx";
 
 export type ActiveScreen = 'main' | 'appointments' | 'locations' | 'coordinators';
 
@@ -15,11 +15,17 @@ export default function CoordinatorWizard({
     coordinator,
 }: CoordinatorWizardProps) {
     const [activeScreen, setActiveScreen] = useState<ActiveScreen>('main');
-    const { data: appointmentsCount } = useApiQuery(() => vitaApi.getCount('appointments'));
-    const { data: locationsCount } = useApiQuery(() => vitaApi.getCount('locations'));
+    const { data: appointmentsCount } = useApiQuery(
+		() => (activeScreen === "main" ? vitaApi.getCount('appointments') : Promise.resolve(0)),
+	    [activeScreen]
+    );
+    const { data: locationsCount } = useApiQuery(
+		() => (activeScreen === "main" ? vitaApi.getCount('locations') : Promise.resolve(0)),
+		[activeScreen]
+    );
     let { data: coordinatorsCount } = useApiQuery(
-        () => (coordinator.all_locations ? vitaApi.getCount('coordinators') : Promise.resolve(0)),
-        [coordinator.all_locations]
+        () => (activeScreen === "main" && coordinator.all_locations ? vitaApi.getCount('coordinators') : Promise.resolve(0)),
+        [activeScreen, coordinator.all_locations]
     );
 
     if (activeScreen === 'main') {
@@ -52,7 +58,6 @@ export default function CoordinatorWizard({
                     </Stack>
                 </Paper>
 
-
                 {coordinator.all_locations && (
                     <Paper shadow="xs" p="md" withBorder
                            onClick={() => setActiveScreen('coordinators')}
@@ -72,6 +77,10 @@ export default function CoordinatorWizard({
     }
 
     if (activeScreen === 'locations') {
-        return <Locations setActiveScreen={setActiveScreen}/>;
+        return <Locations coordinator={coordinator} setActiveScreen={setActiveScreen}/>;
     }
+
+	if (activeScreen === 'coordinators') {
+		return <Coordinators setActiveScreen={setActiveScreen}/>;
+	}
 }

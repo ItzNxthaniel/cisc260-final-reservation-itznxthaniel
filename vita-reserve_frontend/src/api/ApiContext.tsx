@@ -1,18 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-
-export interface Coordinator {
-  discord_id: string;
-  name: string;
-  all_locations: boolean;
-}
-
-export interface ScreeningPayload {
-  overIncome: boolean;
-  overAge: boolean;
-  englishSpeaking: boolean;
-  hasDisability: boolean;
-  isVeteran: boolean;
-}
+import type { Coordinator } from "../types.ts"
 
 interface ApiContextType {
   coordinator: Coordinator | null;

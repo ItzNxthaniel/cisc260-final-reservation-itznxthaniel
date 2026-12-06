@@ -1,4 +1,4 @@
-import {Center, Text, Loader, Anchor, Group, AppShell, Title, Stack, Container } from "@mantine/core";
+import { Center, Text, Loader, Anchor, Group, AppShell, Title, Stack, Container } from "@mantine/core";
 import { useEffect } from "react";
 import { useApi } from "../api/ApiContext.tsx";
 import { CoordinatorWizard } from "./Coordinators";
