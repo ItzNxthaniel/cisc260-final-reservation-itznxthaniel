@@ -1,10 +1,11 @@
 import { useState } from "react";
-import {Group, Paper, Stack, Title, Text} from "@mantine/core";
-import {type Coordinator} from "../../api/ApiContext.tsx";
-import {useApiQuery} from "../../api/useApiQuery.ts";
-import {vitaApi} from "../../api/vitaApi.ts";
+import { Group, Paper, Stack, Title, Text } from "@mantine/core";
+import { type Coordinator } from "../../api/ApiContext.tsx";
+import { useApiQuery } from "../../api/useApiQuery.ts";
+import { vitaApi } from "../../api/vitaApi.ts";
+import Locations from "./Locations.tsx";
 
-type ActiveScreen = 'main' | 'appointments' | 'locations' | 'coordinators';
+export type ActiveScreen = 'main' | 'appointments' | 'locations' | 'coordinators';
 
 interface CoordinatorWizardProps {
     coordinator: Coordinator;
@@ -68,5 +69,9 @@ export default function CoordinatorWizard({
                 )}
             </Group>
         );
+    }
+
+    if (activeScreen === 'locations') {
+        return <Locations setActiveScreen={setActiveScreen}/>;
     }
 }

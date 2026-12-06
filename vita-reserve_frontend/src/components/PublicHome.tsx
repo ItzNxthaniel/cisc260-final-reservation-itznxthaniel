@@ -103,7 +103,7 @@ export default function PublicHome() {
                             <Stepper.Step label="Eligibilty Screening" allowStepSelect={shouldAllowStepSelect(0)} />
                             <Stepper.Step label="Information Gathering" allowStepSelect={shouldAllowStepSelect(1)} />
                             <Stepper.Step label="Appointment Selection" allowStepSelect={shouldAllowStepSelect(2)} />
-                            <Stepper.Step label="Confirmation" allowStepSelect={shouldAllowStepSelect(3)} />
+                            <Stepper.Step label="Review" allowStepSelect={shouldAllowStepSelect(3)} />
                         </Stepper>
                     )}
                 </Center>

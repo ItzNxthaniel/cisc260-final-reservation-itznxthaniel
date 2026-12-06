@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Paper, Stack, Title, Button, Text, Loader, Alert } from '@mantine/core';
+import { Paper, Stack, Title, Button, Loader, Alert } from '@mantine/core';
 import type { BookingFormData } from '../../types.ts';
 import { Screening, ClientInformation } from './index.tsx';
 import AppointmentSelection from "./AppointmentSelection.tsx";
@@ -16,6 +16,7 @@ const INITIAL_FORM_DATA: BookingFormData = {
     lastName: '',
     phoneNumber: '+1',
     zipCode: '',
+    selectedDate: '',
 };
 
 export interface BookingError {

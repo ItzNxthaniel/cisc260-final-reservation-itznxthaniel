@@ -1,14 +1,15 @@
 import { BrowserRouter, Route, Routes } from "react-router";
-import { PublicHome, CoordinatorDash } from "./components";
+import { PublicHome, CoordinatorDash, NotFound } from "./components";
 
 export default function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<PublicHome />}></Route>
-        <Route path="/coordinator" element={<CoordinatorDash />}></Route>
-      </Routes>
-    </BrowserRouter>
-  );
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route path="/" element={<PublicHome />} />
+                <Route path="/coordinator" element={<CoordinatorDash />} />
 
+                <Route path="*" element={<NotFound />} />
+            </Routes>
+        </BrowserRouter>
+    );
 };

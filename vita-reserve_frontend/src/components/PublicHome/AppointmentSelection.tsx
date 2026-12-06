@@ -1,6 +1,6 @@
 import type { BookingFormData } from "../../types.ts";
-import { Stack, Text, Title } from "@mantine/core";
-import { Calendar } from "@mantine/dates";
+import { Button, Stack, Text, Title } from "@mantine/core";
+import { DatePicker } from "@mantine/dates";
 import { useState } from "react";
 
 interface ClientInformationProps {
@@ -21,12 +21,13 @@ function getNextApril15th() {
 
 export default function AppointmentSelection({ formData, updateFormData, onNext }: ClientInformationProps) {
     const [ view, setView ] = useState<'date' | 'location' | 'time'>('date');
+
     const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setDate(tomorrow.getDate() + 2);
     const april15th = getNextApril15th();
 
     return (
-        <Stack align="center" gap="lg" w="100%">
+        <Stack align="center" gap="xs" w="100%">
             <Text ta="center" c="dimmed">
                 Next Step: Let's choose an appointment time.<br />
                 <Text span size="xs">As a note: Personal Information still hasn't been sent to the server.</Text>
@@ -35,10 +36,33 @@ export default function AppointmentSelection({ formData, updateFormData, onNext 
             {view === "date" && (
                 <>
                     <Title order={4}>First: Let's choose a date.</Title>
-                    <Calendar
+                    <DatePicker
+                        fullWidth
+                        bg={"#f5f5f5"}
+                        bdrs={10}
+                        firstDayOfWeek={0}
+                        highlightToday
+                        hideOutsideDates
                         minDate={tomorrow}
                         maxDate={april15th}
+                        value={formData.selectedDate}
+                        onChange={(event) => updateFormData({ selectedDate: event })}
                     />
+
+                    <Button
+                        size="md"
+                        color="#002b5c"
+                        px="xl"
+                        onClick={() => {setView("location")}}
+                    >
+                        Submit
+                    </Button>
+                </>
+            )}
+
+            {view === "location" && (
+                <>
+                    <Title order={4}>Second: Let's choose a location.</Title>
                 </>
             )}
         </Stack>

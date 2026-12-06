@@ -12,4 +12,12 @@ export interface BookingFormData {
     lastName: string;
     phoneNumber: string;
     zipCode: string;
+
+    selectedDate: string | null;
+}
+
+export interface Location {
+    id: number;
+    name: string;
+    capacity: number;
 }

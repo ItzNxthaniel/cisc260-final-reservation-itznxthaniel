@@ -14,8 +14,6 @@ export default function CoordinatorDash() {
 	    }
 	}, [loadingAuth, coordinator]);
 
-
-
 	if (loadingAuth || !coordinator) return (
 		<Center mih="85vh">
 			<Loader color="#1F32C4" />

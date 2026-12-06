@@ -1,4 +1,5 @@
 import type {ScreeningPayload} from "./ApiContext.tsx";
+import type {Location} from "../types.ts";
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
     const res = await fetch(url, {
@@ -21,5 +22,9 @@ export const vitaApi = {
         request<{isEligible: boolean}>(`/api/screen`, {
             method: 'POST',
             body: JSON.stringify(payload)
-        }).then((d) => d.isEligible)
+        }).then((d) => d.isEligible),
+
+    getLocations: (): Promise<[Location]> =>
+        request<{locations: [Location]}>(`/api/locations`).then((d) => d.locations)
+
 }
