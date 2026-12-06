@@ -30,3 +30,5 @@ dist-ssr
 
 *.db
 config.toml
+
+~$nalReport.docx
