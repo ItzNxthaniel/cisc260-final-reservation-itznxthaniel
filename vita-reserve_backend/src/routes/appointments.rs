@@ -36,7 +36,7 @@ pub async fn get_appointment_count(
         .filter(Appointment::Column::Date.gte(today));
 
     if !coordinator.all_locations {
-        let allowed_location_id: Vec<i64> = get_coordinator_locations(&state, coordinator).await?
+        let allowed_location_id: Vec<i64> = get_coordinator_locations(&state, &coordinator).await?
             .iter().map(|location| location.id)
             .collect();
 

@@ -24,11 +24,39 @@ export interface ScreeningPayload {
 	isVeteran: boolean;
 }
 
-export interface Location {
+export interface BulkLocation {
     id: number;
     name: string;
     capacity: number;
 	zip_code: string;
+}
+
+export interface TimeBlock {
+	id: number;
+	start_time: string;
+	end_time: string;
+	day_of_week: number;
+	start_day: string;
+	end_day: string;
+	tax_year: number;
+}
+
+export interface Exception {
+	id: number,
+	date: String,
+	start_time: String,
+	end_time: String,
+	closed: boolean,
+	capacity: number,
+}
+
+export interface Location {
+	id: number;
+	name: string;
+	capacity: number;
+	zip_code: string;
+	time_blocks: TimeBlock[];
+	exceptions: Exception[];
 }
 
 export interface NewLocationPayload {
@@ -37,10 +65,13 @@ export interface NewLocationPayload {
 	zip_code: string | null;
 }
 
+export type NewTimeBlockPayload = Omit<TimeBlock, 'id'>;
+
 export interface Coordinator {
 	discord_id: string;
 	all_locations: boolean;
 	name: string;
+	locations: Location[];
 }
 
 export interface AddCoordinatorPayload {
@@ -49,3 +80,5 @@ export interface AddCoordinatorPayload {
 	name: string;
 	locations: number[];
 }
+
+export type UpdateCoordinatorPayload = AddCoordinatorPayload;

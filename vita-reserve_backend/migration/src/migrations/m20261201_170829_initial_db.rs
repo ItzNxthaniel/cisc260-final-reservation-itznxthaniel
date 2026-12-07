@@ -69,9 +69,9 @@ impl MigrationTrait for Migration {
                 .col(time(TimeBlock::StartTime).not_null())
                 .col(time(TimeBlock::EndTime).not_null())
                 .col(small_integer(TimeBlock::DayOfWeek).not_null())
-                .col(date(TimeBlock::StartDay))
-                .col(date(TimeBlock::EndDay))
-                .col(integer(TimeBlock::TaxYear).not_null())
+                .col(date(TimeBlock::StartDay).null())
+                .col(date(TimeBlock::EndDay).null())
+                .col(integer(TimeBlock::TaxYear).null())
                 .foreign_key(
                     ForeignKey::create()
                         .name("fk-time_block-location_id")
@@ -103,8 +103,8 @@ impl MigrationTrait for Migration {
                 .col(pk_auto(Exception::Id))
                 .col(integer(Exception::LocationId).not_null())
                 .col(date(Exception::Day).not_null())
-                .col(time(Exception::StartTime))
-                .col(time(Exception::EndTime))
+                .col(time(Exception::StartTime).not_null())
+                .col(time(Exception::EndTime).not_null())
                 .col(boolean(Exception::Closed).not_null().default(false))
                 .col(integer(Exception::Capacity))
                 .foreign_key(

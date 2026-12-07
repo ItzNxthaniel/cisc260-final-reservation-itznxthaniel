@@ -8,10 +8,12 @@ use sea_orm::{EntityTrait, PaginatorTrait};
 use serde::Serialize;
 use serde_json::{json, Value};
 use crate::entities::site_coordinator as Coordinator;
+use crate::routes::locations::{BulkLocationResponse};
 use crate::structs::{
     AppState, AuthenticatedCoordinator,
     error::AppError
 };
+use crate::util::get_coordinator_locations;
 
 pub fn coordinators_routes() -> Router<AppState> {
     Router::new()
@@ -24,7 +26,8 @@ pub fn coordinators_routes() -> Router<AppState> {
 struct CoordinatorResponse {
     discord_id: String,
     all_locations: bool,
-    name: String
+    name: String,
+    locations: Vec<BulkLocationResponse>
 }
 
 pub async fn get_coordinators(
@@ -35,15 +38,31 @@ pub async fn get_coordinators(
         return Err(AppError::Forbidden);
     }
 
-    let coordinators: Vec<CoordinatorResponse> = Coordinator::Entity::find()
+    let coordinator_models = Coordinator::Entity::find()
         .all(&state.db)
-        .await?
-        .into_iter().map(|coordinator| CoordinatorResponse {
+        .await?;
+
+    let mut coordinators: Vec<CoordinatorResponse> = Vec::with_capacity(coordinator_models.len());
+
+    for coordinator in coordinator_models {
+        let avail_locations = get_coordinator_locations(&state, &coordinator).await?;
+
+        let locations = avail_locations
+            .into_iter()
+            .map(|location| BulkLocationResponse {
+                id: location.id,
+                name: location.name,
+                capacity: location.capacity,
+                zip_code: location.zip_code
+            }).collect();
+
+        coordinators.push(CoordinatorResponse {
             discord_id: coordinator.discord_id,
             all_locations: coordinator.all_locations,
-            name: coordinator.name
-        })
-        .collect();
+            name: coordinator.name,
+            locations
+        });
+    }
 
     Ok(Json(json!({"coordinators": coordinators})))
 }

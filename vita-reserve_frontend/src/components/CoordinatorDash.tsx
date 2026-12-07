@@ -1,4 +1,4 @@
-import { Center, Text, Loader, Anchor, Group, AppShell, Title, Stack, Container } from "@mantine/core";
+import {Center, Text, Loader, Anchor, Group, AppShell, Title, Stack, Container, Button} from "@mantine/core";
 import { useEffect } from "react";
 import { useApi } from "../api/ApiContext.tsx";
 import { CoordinatorWizard } from "./Coordinators";
@@ -19,6 +19,19 @@ export default function CoordinatorDash() {
 			<Loader color="#1F32C4" />
 		</Center>
 	)
+
+	if (!loadingAuth && !coordinator.all_locations && coordinator.locations.length === 0) return (
+		<Center mih="100vh">
+			<Stack justify="center" align="center" gap="md">
+				<Title ta="center">You came to the right place...</Title>
+				<Text ta="center">At the wrong time.</Text>
+				<Button variant="default" w="50%" onClick={() => window.location.href = "/"}>
+					Go Back Home
+				</Button>
+			</Stack>
+		</Center>
+	)
+
 
 	let welcome_message = null;
 	const date = new Date().getHours()

@@ -4,22 +4,32 @@ use axum::{
 };
 use axum::extract::{Path, State};
 use sea_orm::{ActiveModelBehavior, ActiveModelTrait, EntityTrait, ModelTrait, Set};
+use sea_orm::ColumnType::Time;
+use sea_orm::prelude::Date;
+use sea_orm::sea_query::prelude::NaiveTime;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use serde_json::Value::Null;
 use crate::structs::{
     AppState, AuthenticatedCoordinator,
     error::AppError
 };
-use crate::util::get_coordinator_locations;
+use crate::util::{get_coordinator_locations, parse_time};
 use crate::entities::location as Location;
+use crate::entities::time_block as TimeBlock;
+use crate::entities::exception as Exception;
 
 pub fn locations_routes() -> Router<AppState> {
     Router::new()
         .route("/", get(get_locations))
         .route("/", post(new_location))
+        .route("/{id}", get(get_location))
         .route("/{id}", delete(delete_location))
         .route("/count", get(get_locations_count))
+
+        .route("/{id}/timeblocks", post(new_time_block))
 }
+
 
 #[derive(Deserialize)]
 pub struct LocationRequest {
@@ -29,20 +39,107 @@ pub struct LocationRequest {
 }
 
 #[derive(Serialize)]
-struct LocationResponse {
-    id: i64,
-    name: String,
-    capacity: i64,
-    zip_code: String,
+pub struct BulkLocationResponse {
+    pub id: i64,
+    pub name: String,
+    pub capacity: i64,
+    pub zip_code: String,
+}
+
+#[derive(Serialize)]
+pub struct TimeBlockResponse {
+    pub id: i64,
+    pub start_time: NaiveTime,
+    pub end_time: NaiveTime,
+    pub day_of_week: i16,
+    pub start_day: Option<Date>,
+    pub end_day: Option<Date>,
+    pub tax_year: Option<i64>,
+}
+
+#[derive(Serialize)]
+pub struct ExceptionResponse {
+    pub id: i64,
+    pub day: Date,
+    pub start_time: NaiveTime,
+    pub end_time: NaiveTime,
+    pub closed: bool,
+    pub capacity: i64,
+}
+
+#[derive(Serialize)]
+pub struct LocationResponse {
+    pub id: i64,
+    pub name: String,
+    pub capacity: i64,
+    pub zip_code: String,
+    pub time_blocks: Vec<TimeBlockResponse>,
+    pub exceptions: Vec<ExceptionResponse>,
+}
+
+#[derive(Deserialize)]
+pub struct TimeBlockRequest {
+    day_of_week: i16,
+    start_time: String,
+    end_time: String,
+    start_day: Option<Date>,
+    end_day: Option<Date>,
+    tax_year: Option<i64>
+}
+
+pub async fn get_location(
+    State(state): State<AppState>,
+    AuthenticatedCoordinator(coordinator): AuthenticatedCoordinator,
+    Path(id): Path<i32>
+) -> Result<Json<Value>, AppError> {
+    let allowed_locations = get_coordinator_locations(&state, &coordinator).await?;
+    let location = allowed_locations.into_iter()
+        .find(|location| location.id == id as i64).ok_or(AppError::Forbidden)?;
+
+    let time_blocks = location
+        .find_related(TimeBlock::Entity)
+        .all(&state.db)
+        .await?;
+
+    let exceptions = location
+        .find_related(Exception::Entity)
+        .all(&state.db)
+        .await?;
+
+    Ok(Json(json!(
+        LocationResponse {
+            id: location.id,
+            name: location.name,
+            capacity: location.capacity,
+            zip_code: location.zip_code,
+            time_blocks: time_blocks.into_iter().map(|time_block| TimeBlockResponse {
+                id: time_block.id,
+                start_time: time_block.start_time,
+                end_time: time_block.end_time,
+                day_of_week: time_block.day_of_week,
+                start_day: time_block.start_day,
+                end_day: time_block.end_day,
+                tax_year: time_block.tax_year
+            }).collect(),
+            exceptions: exceptions.into_iter().map(|exception| ExceptionResponse {
+                id: exception.id,
+                day: exception.day,
+                start_time: exception.start_time,
+                end_time: exception.end_time,
+                closed: exception.closed,
+                capacity: exception.capacity
+            }).collect()
+        }
+    )))
 }
 
 pub async fn get_locations(
     State(state): State<AppState>,
     AuthenticatedCoordinator(coordinator): AuthenticatedCoordinator
 ) -> Result<Json<Value>, AppError> {
-    let avail_locations = get_coordinator_locations(&state, coordinator).await?;
+    let avail_locations = get_coordinator_locations(&state, &coordinator).await?;
 
-    let locations_dto: Vec<LocationResponse> = avail_locations.into_iter().map(|location| LocationResponse {
+    let locations_dto: Vec<BulkLocationResponse> = avail_locations.into_iter().map(|location| BulkLocationResponse {
         id: location.id,
         name: location.name,
         capacity: location.capacity,
@@ -85,7 +182,7 @@ pub async fn get_locations_count(
     State(state): State<AppState>,
     AuthenticatedCoordinator(coordinator): AuthenticatedCoordinator
 ) -> Result<Json<Value>, AppError> {
-    let avail_locations = get_coordinator_locations(&state, coordinator).await?;
+    let avail_locations = get_coordinator_locations(&state, &coordinator).await?;
 
     Ok(Json(json!({"count": avail_locations.len()})))
 }
@@ -107,5 +204,43 @@ pub async fn delete_location(
             1 => id,
             _ => 0
         }
+    })))
+}
+
+pub async fn new_time_block(
+    State(state): State<AppState>,
+    AuthenticatedCoordinator(coordinator): AuthenticatedCoordinator,
+    Path(id): Path<i32>,
+    Json(payload): Json<TimeBlockRequest>,
+) -> Result<Json<Value>, AppError> {
+    let allowed_locations = get_coordinator_locations(&state, &coordinator).await?;
+    let location = allowed_locations.into_iter()
+        .find(|location| location.id == id as i64).ok_or(AppError::Forbidden)?;
+
+    let start_time = parse_time(payload.start_time.as_str())?;
+    let end_time = parse_time(payload.end_time.as_str())?;
+    if end_time <= start_time {
+        return Err(AppError::BadRequest);
+    }
+
+    let new_time_block = TimeBlock::ActiveModel {
+        location_id: Set(location.id),
+        day_of_week: Set(payload.day_of_week),
+        start_time: Set(start_time),
+        end_time: Set(end_time),
+        start_day: Set(payload.start_day),
+        end_day: Set(payload.end_day),
+        tax_year: Set(payload.tax_year),
+        ..Default::default()
+    }.insert(&state.db).await?;
+
+    Ok(Json(json!({
+        "id": new_time_block.id,
+        "start_time": new_time_block.start_time,
+        "end_time": new_time_block.end_time,
+        "day_of_week": new_time_block.day_of_week,
+        "start_day": new_time_block.start_day,
+        "end_day": new_time_block.end_day,
+        "tax_year": new_time_block.tax_year
     })))
 }

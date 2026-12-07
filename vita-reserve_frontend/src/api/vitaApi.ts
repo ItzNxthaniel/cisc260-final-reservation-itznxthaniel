@@ -1,4 +1,11 @@
-import type { Location, NewLocationPayload, Coordinator, ScreeningPayload } from "../types.ts";
+import type {
+	Location,
+	BulkLocation,
+	NewLocationPayload,
+	Coordinator,
+	ScreeningPayload,
+	NewTimeBlockPayload, TimeBlock
+} from "../types.ts";
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
     const res = await fetch(url, {
@@ -24,7 +31,10 @@ export const vitaApi = {
         }).then((d) => d.isEligible),
 
     getLocations: () =>
-        request<{locations: Location[]}>(`/api/locations`).then((d) => d.locations),
+        request<{locations: BulkLocation[]}>(`/api/locations`).then((d) => d.locations),
+
+	getLocation: (id: number) =>
+		request<Location>(`/api/locations/${id}`),
 
 	newLocation: (payload: NewLocationPayload) =>
 		request<{id: number, name: string, capacity: number, zip_code: string}>(`api/locations`, {
@@ -36,5 +46,11 @@ export const vitaApi = {
 		.then((d) => d.id !== 0),
 
 	getCoordinators: () =>
-		request<{coordinators: Coordinator[]}>(`/api/coordinators`).then((d) => d.coordinators)
+		request<{coordinators: Coordinator[]}>(`/api/coordinators`).then((d) => d.coordinators),
+
+	newTimeblock: (location_id: number, payload: NewTimeBlockPayload) =>
+		request<TimeBlock>(`/api/locations/${location_id}/timeblocks`, {
+			method: 'POST',
+			body: JSON.stringify(payload)
+		})
 }

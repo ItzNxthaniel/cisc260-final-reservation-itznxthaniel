@@ -15,10 +15,10 @@ pub struct Model {
     pub end_time: Time,
     #[sea_orm(unique_key = "unique_slots")]
     pub day_of_week: i16,
-    pub start_day: Date,
-    pub end_day: Date,
+    pub start_day: Option<Date>,
+    pub end_day: Option<Date>,
     #[sea_orm(unique_key = "unique_slots")]
-    pub tax_year: i64,
+    pub tax_year: Option<i64>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
