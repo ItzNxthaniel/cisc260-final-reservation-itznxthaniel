@@ -27,7 +27,7 @@ export default function Screening({ formData, updateFormData, setIsLoading, setB
         try {
             const eligible  = await vitaApi.checkScreening(
                 {
-                    overIncome: formData.incomeRange === "over_82k",
+                    overIncome: formData.incomeRange === "over_89k",
                     overAge: formData.ageRange === "60_plus",
                     englishSpeaking: formData.language !== "esl",
                     hasDisability: formData.hasDisability,
@@ -73,8 +73,8 @@ export default function Screening({ formData, updateFormData, setIsLoading, setB
                     value={formData.incomeRange}
                     onChange={(val) => updateFormData({ incomeRange: val })}
                     data={[
-                        { value: 'under_82k', label: '$82,000 or less' },
-                        { value: 'over_82k', label: 'Over $82,000' },
+                        { value: 'under_89k', label: '$89,000 or less' },
+                        { value: 'over_89k', label: 'Over $89,000' },
                     ]}
                 />
 
