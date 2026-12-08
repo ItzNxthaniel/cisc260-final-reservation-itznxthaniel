@@ -1,118 +1,65 @@
 @startuml
 title "Class Diagram: VITA Reserve System"
 
-class Client {
-    - id: UUID
-    - first_name: String
-    - last_name: String
-    - phone_number: String
-    - zip_code: String
-
-    + Client(): Client
-    + get_first_name(): String
-    + get_last_name(): String
-    + get_name(): String
-    + get_phone_number(): String
-    + get_zip_code(): String
-    + matches_household(): Boolean
-}
-
 class Household {
-    - last_name: String
-    - phone_number: String
-    - zip_code: String
-
-    + Household(): Household
+    id: Integer
+    last_name: String
+    phone_number: String
+    zip_code: String
 }
 
-class Appointment {
-    - id: UUID
-    - tax_year: Integer
-    - status: StatusEnum
+class Client {
+    id: Integer
+    household_id: Integer
+    first_name: String
     - household: Household
-    
-    + Appointment(): Appointment
-    + get_id(): UUID
-    + get_tax_year(): Integer
-    + is_upcoming(): Boolean
-    + get_household(): Household
-}
-
-enum StatusEnum {
-    CANCELLED
-    UPCOMING
-}
-note left {
-    Used to determine if an 
-    appointmnet has been cancelled 
-    or not.
-}
-
-class TimeBlock {
-    - start_time: Time
-    - end_time: Time
-    - day_of_week: DayEnum
-
-    + TimeBlock(): TimeBlock
-    + get_start_time(): Time
-    + get_end_time(): Time
-    + get_day_of_week(): DayEnum
-}
-
-enum DayEnum {
-    SUNDAY
-    MONDAY
-    TUESDAY
-    WEDNESDAY
-    THURSDAY
-    FRIDAY
-    SATURDAY
-}
-note left {
-    Will be used as a 
-    bitwise flag for coorelating 
-    multiple days it reoccurs.
 }
 
 class Location {
-    - id: UUID
-    - name: String
-    - capacity: Integer
+    id: Integer
+    name: String
+    capacity: Integer
+    zip_code: String
+    - time_blocks: TimeBlock[]
+    - exceptions: Exception[]
+}
 
-    + Location(): Location
-    + get_id(): UUID
-    + get_name(): String
-    + get_capacity(): Integer
+class TimeBlock {
+    id: Integer
+    location_id: Integer
+    start_time: String
+    end_time: String
+    day_of_week: Integer
+    start_day: String
+    end_day: String
+    tax_year: Integer
 }
 
 class Exception {
-    - id: UUID
-    - day: Date
-    - start_time: Time
-    - end_time: Time
-    - is_closed: Boolean
-    - capacity: Integer
+    id: Integer
+    location_id: Integer
+    day: String
+    start_time: String
+    end_time: String
+    closed: Boolean
+    capacity: Integer
 }
 
-class AppointmentHandler {}
-class AvailabilityHandler {}
-class ScreenHandler {}
-class LocationHandler {}
+class Appointment {
+    id: Integer
+    timeblock_id: Integer
+    household_id: Integer
+    date: String
+    tax_year: Integer
+    status: Integer
+    - timeblock: TimeBlock
+    - household: Household
+}
 
-Appointment -left-- StatusEnum
-TimeBlock -left-- DayEnum
-
-Client ||--|| Household
-Household ||--|{ Appointment
+Client }|--|| Household
+Household ||--o{ Appointment
 Appointment ||--|| Location
-Location ||--o{ TimeBlock
+Location ||-right-o{ TimeBlock
 Location ||-left-o{ Exception
-
-Client }o-right-|| ScreenHandler
-Appointment }o-right-|| AppointmentHandler
-Location }o-right-|| LocationHandler
-Location }o-right-|| AvailabilityHandler
-
-
 
 @enduml
