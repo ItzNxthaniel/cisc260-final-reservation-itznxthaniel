@@ -47,7 +47,7 @@ impl IntoResponse for AppError {
             AppError::MethodNotAllowed => (StatusCode::METHOD_NOT_ALLOWED, "Method Not Allowed".to_string()),
             AppError::NotAcceptable => (StatusCode::NOT_ACCEPTABLE, "Not Acceptable".to_string()),
             AppError::RequestTimeout => (StatusCode::REQUEST_TIMEOUT, "Request Timeout".to_string()),
-            AppError::Conflict(msg) => (StatusCode::CONFLICT, format!("Conflict: {}", msg)),
+            AppError::Conflict(msg) => (StatusCode::CONFLICT, msg),
             AppError::TooManyRequests => (StatusCode::TOO_MANY_REQUESTS, "Too Many Requests".to_string()),
 
             // 500 Errors

@@ -3,10 +3,18 @@ import BookingWizard from "./BookingWizard";
 import { Link } from "react-router";
 import { useState } from "react";
 
+export type PublicHomeActiveScreen = 'welcome' | 'booking_wizard';
+
 export default function PublicHome() {
-	const [screen, setScreen] = useState<'welcome' | 'booking_wizard'>('welcome')
+	const [screen, setScreen] = useState<PublicHomeActiveScreen>('welcome')
 	const [activeStep, setActiveStep] = useState(0)
 	const [highestStepVisited, setHighestStepVisited] = useState<number>(0);
+
+	const resetWizard = () => {
+		setActiveStep(0);
+		setHighestStepVisited(0);
+		setScreen('welcome');
+	}
 
 	const handleStepChange = (nextStep: number) => {
 		if (nextStep > 3 || nextStep < 0) return;
@@ -22,17 +30,11 @@ export default function PublicHome() {
 			<AppShell.Header>
 				<Group h="100%" px="md" justify="space-between">
 					<Group gap="lg">
-						<Anchor href="/" fw={600} underline="hover">
+						<Anchor component="button" fw={600} underline="hover" onClick={() => setScreen('welcome')}>
 							Booking
 						</Anchor>
 
-						<Anchor
-							href="/blah-blah"
-							target="_blank"
-							rel="noreferrer"
-							c="dimmed"
-							size="sm"
-						>
+						<Anchor href="/irs_feed" c="dimmed" size="sm">
 							IRS Feed
 						</Anchor>
 					</Group>
@@ -74,6 +76,7 @@ export default function PublicHome() {
 						<BookingWizard
 							activeStep={activeStep}
 							handleStepChange={handleStepChange}
+							resetWizard={resetWizard}
 						/>
 					)}
 				</Center>

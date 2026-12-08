@@ -303,10 +303,9 @@ export default function AppointmentSelection({ formData, updateFormData, onBack,
 									const isUnavailable = slot.remaining_capacity <= 0;
 									const isSelected = formData.timeBlockId === slot.id;
 									return (
-										<Grid.Col span={1}>
+										<Grid.Col key={slot.id} span={1}>
 											<Paper
 												withBorder
-												key={slot.id}
 												p="sm"
 												bg={isUnavailable ? "#f8f9fa" : isSelected ? "#e7f1ff" : undefined}
 												style={{

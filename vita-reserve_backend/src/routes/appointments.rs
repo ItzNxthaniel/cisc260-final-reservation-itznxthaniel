@@ -126,8 +126,7 @@ pub async fn create_appointment(
         ).await?;
 
     if remaining_capacity <= 0 {
-        // TODO: RETURN GOOD ERROR
-        return Err(AppError::BadRequest);
+        return Err(AppError::Conflict(format!("No remaining slots for location: {}", location.name)));
     }
 
     let household = Household::Entity::find()
@@ -165,8 +164,7 @@ pub async fn create_appointment(
         .one(&transaction).await?;
 
     if appointment.is_some() {
-        // TODO: RETURN GOOD ERROR
-        return Err(AppError::BadRequest);
+        return Err(AppError::Conflict(format!("Household already has an appointment for tax year {}", payload.tax_year)));
     }
 
     let appointment = Appointment::ActiveModel {

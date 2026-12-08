@@ -3,6 +3,7 @@ import type { BookingFormData } from '../../types.ts';
 import type { Dispatch, SetStateAction } from "react";
 import { type BookingResponse } from "./BookingWizard.tsx";
 import { vitaApi } from "../../api/vitaApi.ts";
+import {notifications} from "@mantine/notifications";
 
 interface Step1Props {
     formData: BookingFormData;
@@ -10,9 +11,10 @@ interface Step1Props {
     setIsLoading: Dispatch<SetStateAction<boolean>>;
     setBookingResponse: Dispatch<SetStateAction<BookingResponse | null>>;
     onNext: () => void;
+	goHome: () => void;
 }
 
-export default function Screening({ formData, updateFormData, setIsLoading, setBookingResponse, onNext }: Step1Props) {
+export default function Screening({ formData, updateFormData, setIsLoading, setBookingResponse, onNext, goHome }: Step1Props) {
     const isComplete =
         formData.incomeRange !== null &&
         formData.ageRange !== null &&
@@ -44,11 +46,14 @@ export default function Screening({ formData, updateFormData, setIsLoading, setB
             }
         } catch (err) {
             console.log(err);
-	        setBookingResponse({
-                title: "Internal Server Error",
-                color: "orange",
-                message: "An error occurred while checking eligibility."
-            });
+
+			let code = err instanceof Error ? err.message : "Unknown Error";
+
+	        notifications.show({
+		        color: "red",
+		        title: `Screening Error (${code})`,
+		        message: "There was an error when attempting to screen the supplied information."
+	        })
         } finally {
             setIsLoading(false);
         }
@@ -109,15 +114,20 @@ export default function Screening({ formData, updateFormData, setIsLoading, setB
                 />
             </Stack>
 
-            <Button
-                size="md"
-                color="#002b5c"
-                px="xl"
-                disabled={!isComplete}
-                onClick={handleSubmit}
-            >
-                Submit
-            </Button>
+	        <Group gap="sm">
+		        <Button variant="default" onClick={goHome} style={{cursor: 'pointer'}}>
+			        Back to Welcome
+		        </Button>
+
+		        <Button
+			        color="#002b5c"
+			        disabled={!isComplete}
+			        onClick={handleSubmit}
+			        style={{cursor: 'pointer'}}
+		        >
+			        Continue
+		        </Button>
+	        </Group>
         </Stack>
     );
 }

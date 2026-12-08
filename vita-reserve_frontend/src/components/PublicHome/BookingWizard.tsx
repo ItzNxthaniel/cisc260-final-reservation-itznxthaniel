@@ -32,9 +32,10 @@ export interface BookingResponse {
 interface BookingWizardProps {
     activeStep: number,
     handleStepChange: (step: number) => void
+	resetWizard: () => void
 }
 
-export default function BookingWizard({ activeStep, handleStepChange }: BookingWizardProps) {
+export default function BookingWizard({ activeStep, handleStepChange, resetWizard }: BookingWizardProps) {
     const [ formData, setFormData ] = useState<BookingFormData>(INITIAL_FORM_DATA);
     const [ isLoading, setIsLoading ] = useState<boolean>(false);
     const [ bookingResponse, setBookingResponse ] = useState<BookingResponse | null>(null);
@@ -42,6 +43,11 @@ export default function BookingWizard({ activeStep, handleStepChange }: BookingW
     const updateFormData = (newFields: Partial<BookingFormData>) => {
         setFormData((prev) => ({ ...prev, ...newFields }));
     };
+
+	const goHome = () => {
+		setFormData(INITIAL_FORM_DATA);
+		resetWizard();
+	}
 
     if (bookingResponse != null) {
         return (
@@ -59,7 +65,7 @@ export default function BookingWizard({ activeStep, handleStepChange }: BookingW
                         size="sm"
                         color="#002b5c"
                         px="xl"
-                        onClick={() => window.location.href = '/'}
+                        onClick={() => resetWizard()}
                     >
                         Back Home
                     </Button>
@@ -86,7 +92,8 @@ export default function BookingWizard({ activeStep, handleStepChange }: BookingW
                                                         updateFormData={updateFormData}
                                                         setIsLoading={setIsLoading}
                                                         setBookingResponse={setBookingResponse}
-                                                        onNext={() => handleStepChange(1)} />
+                                                        onNext={() => handleStepChange(1)}
+                                                        goHome={goHome}/>
                         }
 
                         {activeStep === 1 &&

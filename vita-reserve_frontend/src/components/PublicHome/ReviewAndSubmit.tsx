@@ -1,17 +1,17 @@
 import {Button, Divider, Group, Loader, Paper, SimpleGrid, Stack, Text} from "@mantine/core";
 import type { BookingFormData, Location } from "../../types.ts";
 import {type Dispatch, type SetStateAction, useEffect, useState} from "react";
-import {vitaApi} from "../../api/vitaApi.ts";
+import {ApiError, vitaApi} from "../../api/vitaApi.ts";
 import type { BookingResponse } from "./BookingWizard.tsx";
 import dayjs from "dayjs";
 import {TimeValue} from "@mantine/dates";
+import {notifications} from "@mantine/notifications";
 
 interface ReviewAndSubmitProps {
 	formData: BookingFormData;
 	setBookingResponse: Dispatch<SetStateAction<BookingResponse | null>>;
 	onBack: () => void;
 }
-
 
 export default function ReviewAndSubmit({ formData, onBack, setBookingResponse }: ReviewAndSubmitProps) {
 	const [ location, setLocation ] = useState<Location | null>(null);
@@ -40,32 +40,37 @@ export default function ReviewAndSubmit({ formData, onBack, setBookingResponse }
 	const handleConfirmBooking = async () => {
 		setIsSubmitting(true);
 
-		try {
-			vitaApi.scheduleAppointment({
-				location_id: formData.locationId,
-				time_block_id: formData.timeBlockId,
-				selected_date: formData.selectedDate,
-				first_name: formData.firstName,
-				last_name: formData.lastName,
-				phone_number: formData.phoneNumber,
-				zip_code: formData.zipCode,
-				tax_year: formData.taxYear,
-			}).then((response) => {
-				setBookingResponse({
-					color: "green",
-					title: "Appointment Confirmed!",
-					message: `Your appointment has been confirmed! Your appointment ID is: ${response.id}.`,
-				})
-			})
-		} catch (err) {
+		vitaApi.scheduleAppointment({
+			location_id: formData.locationId,
+			time_block_id: formData.timeBlockId,
+			selected_date: formData.selectedDate,
+			first_name: formData.firstName,
+			last_name: formData.lastName,
+			phone_number: formData.phoneNumber,
+			zip_code: formData.zipCode,
+			tax_year: formData.taxYear,
+		}).then((response) => {
 			setBookingResponse({
-				color: "red",
-				title: "Internal Server Error",
-				message: "An error occurred while confirming your booking.",
+				color: "green",
+				title: "Appointment Confirmed!",
+				message: `Your appointment has been confirmed! Your appointment ID is: ${response.id}.`,
 			})
-		} finally {
-			setIsSubmitting(false);
-		}
+		}).catch((err) => {
+			console.error(err);
+
+			const code = err instanceof ApiError ? err.code : "Unknown error";
+			let message = "An error occurred while scheduling your appointment.";
+
+			if (code === 409) {
+				message = err.message;
+			}
+
+			notifications.show({
+				color: "red",
+				title: "Error",
+				message,
+			})
+		}).finally(() => {setIsSubmitting(false)})
 	};
 
 	return (
