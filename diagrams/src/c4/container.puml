@@ -19,8 +19,9 @@ System_Ext(oauth_login, "OAuth Login Provider", "Secure login authentication for
 Rel(client, ui, "Accesses\nthe landing")
 Rel(scheduling_partner, ui, "Accesses\nthe landing")
 Rel_R(site_coordinator, ui, "Accesses\nthe dashboard")
+Rel_R(site_coordinator, api, "Authenticates")
 
-Rel_R(ui, api, "Uses", "REST")
+Rel_D(ui, api, "Uses", "REST")
 Rel(api, db, "Uses", "SQL")
 
 Rel_R(api, oauth_login, "Auths\na User")
