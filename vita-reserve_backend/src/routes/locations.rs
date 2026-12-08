@@ -3,13 +3,13 @@ use axum::{
     routing::{post, get, delete}
 };
 use axum::extract::{Path, State};
-use sea_orm::{ActiveModelBehavior, ActiveModelTrait, EntityTrait, ModelTrait, Set};
-use sea_orm::ColumnType::Time;
+use sea_orm::{
+    ActiveModelBehavior, ActiveModelTrait, EntityTrait, ModelTrait, Set, ColumnTrait, QueryFilter
+};
 use sea_orm::prelude::Date;
 use sea_orm::sea_query::prelude::NaiveTime;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use serde_json::Value::Null;
 use crate::structs::{
     AppState, AuthenticatedCoordinator,
     error::AppError
@@ -28,8 +28,10 @@ pub fn locations_routes() -> Router<AppState> {
         .route("/count", get(get_locations_count))
 
         .route("/{id}/timeblocks", post(new_time_block))
+        .route("/{id}/timeblocks/{id}", delete(delete_time_block))
+        .route("/{id}/exceptions", post(new_exception))
+        .route("/{id}/exceptions/{id}", delete(delete_exception))
 }
-
 
 #[derive(Deserialize)]
 pub struct LocationRequest {
@@ -87,14 +89,22 @@ pub struct TimeBlockRequest {
     tax_year: Option<i64>
 }
 
+#[derive(Deserialize)]
+pub struct ExceptionRequest {
+    day: Date,
+    start_time: String,
+    end_time: String,
+    closed: bool,
+    capacity: Option<i64>
+}
+
 pub async fn get_location(
     State(state): State<AppState>,
-    AuthenticatedCoordinator(coordinator): AuthenticatedCoordinator,
     Path(id): Path<i32>
 ) -> Result<Json<Value>, AppError> {
-    let allowed_locations = get_coordinator_locations(&state, &coordinator).await?;
-    let location = allowed_locations.into_iter()
-        .find(|location| location.id == id as i64).ok_or(AppError::Forbidden)?;
+    let location = Location::Entity::find_by_id(id)
+        .one(&state.db).await?
+        .ok_or(AppError::NotFound)?;
 
     let time_blocks = location
         .find_related(TimeBlock::Entity)
@@ -242,5 +252,88 @@ pub async fn new_time_block(
         "start_day": new_time_block.start_day,
         "end_day": new_time_block.end_day,
         "tax_year": new_time_block.tax_year
+    })))
+}
+
+pub async fn delete_time_block(
+    State(state): State<AppState>,
+    AuthenticatedCoordinator(coordinator): AuthenticatedCoordinator,
+    Path((location_id, time_block_id)): Path<(i64, i64)>,
+) -> Result<Json<Value>, AppError> {
+    let allowed_locations = get_coordinator_locations(&state, &coordinator).await?;
+    allowed_locations.into_iter()
+        .find(|location| location.id == location_id)
+        .ok_or(AppError::Forbidden)?;
+
+    let delete_response = TimeBlock::Entity::delete_many()
+        .filter(TimeBlock::Column::Id.eq(time_block_id))
+        .filter(TimeBlock::Column::LocationId.eq(location_id))
+        .exec(&state.db).await?;
+
+    Ok(Json(json!({
+        "id": match delete_response.rows_affected {
+            1 => time_block_id,
+            _ => 0
+        }
+    })))
+}
+
+pub async fn new_exception(
+    State(state): State<AppState>,
+    AuthenticatedCoordinator(coordinator): AuthenticatedCoordinator,
+    Path(id): Path<i32>,
+    Json(payload): Json<ExceptionRequest>,
+) -> Result<Json<Value>, AppError> {
+    let allowed_locations = get_coordinator_locations(&state, &coordinator).await?;
+    let location = allowed_locations.into_iter()
+        .find(|location| location.id == id as i64).ok_or(AppError::Forbidden)?;
+
+    let start_time = parse_time(payload.start_time.as_str())?;
+    let end_time = parse_time(payload.end_time.as_str())?;
+    if end_time <= start_time {
+        return Err(AppError::BadRequest);
+    }
+
+    let new_exception = Exception::ActiveModel {
+        location_id: Set(location.id),
+        day: Set(payload.day),
+        start_time: Set(start_time),
+        end_time: Set(end_time),
+        closed: Set(payload.closed),
+        capacity: Set(payload.capacity.unwrap_or(location.capacity)),
+        ..Default::default()
+    }.insert(&state.db).await?;
+
+    Ok(Json(json!({
+        "id": new_exception.id,
+        "location_id": new_exception.location_id,
+        "day": new_exception.day,
+        "start_time": new_exception.start_time,
+        "end_time": new_exception.end_time,
+        "closed": new_exception.closed,
+        "capacity": new_exception.capacity
+    })))
+}
+
+pub async fn delete_exception(
+    State(state): State<AppState>,
+    AuthenticatedCoordinator(coordinator): AuthenticatedCoordinator,
+    Path((location_id, exception_id)): Path<(i64, i64)>,
+) -> Result<Json<Value>, AppError> {
+    let allowed_locations = get_coordinator_locations(&state, &coordinator).await?;
+    allowed_locations.into_iter()
+        .find(|location| location.id == location_id as i64)
+        .ok_or(AppError::Forbidden)?;
+
+    let delete_response = Exception::Entity::delete_many()
+        .filter(Exception::Column::Id.eq(exception_id))
+        .filter(Exception::Column::LocationId.eq(location_id))
+        .exec(&state.db).await?;
+
+    Ok(Json(json!({
+        "id": match delete_response.rows_affected {
+             1 => exception_id,
+            _ => 0
+        }
     })))
 }

@@ -1,3 +1,4 @@
+use chrono::{Datelike, NaiveDate};
 use migration::JoinType;
 use sea_orm::{EntityTrait, QuerySelect, RelationTrait, QueryFilter, ColumnTrait};
 use sea_orm::sea_query::prelude::NaiveTime;
@@ -30,4 +31,12 @@ pub fn parse_time(input: &str) -> Result<NaiveTime, AppError> {
     NaiveTime::parse_from_str(trimmed, "%I:%M %p")
         .or_else(|_| NaiveTime::parse_from_str(trimmed, "%H:%M"))
         .map_err(|_| AppError::BadRequest)
+}
+
+pub fn get_current_tax_year(date: NaiveDate) -> i32 {
+    if date.month() < 4 || (date.month() == 4 && date.day() <= 15) {
+        return date.year() - 1;
+    }
+
+    date.year()
 }

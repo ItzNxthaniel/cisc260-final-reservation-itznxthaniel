@@ -4,13 +4,26 @@ import type { ActiveScreen } from "../CoordinatorWizard.tsx";
 import { useApiQuery } from "../../../api/useApiQuery.ts";
 import { vitaApi } from "../../../api/vitaApi.ts";
 import { useDisclosure } from "@mantine/hooks";
-import {Button, Group, Title, Text, Anchor, Table} from "@mantine/core";
+import { Button, Group, Title, Text, Anchor, Table } from "@mantine/core";
 import LocationDetails from "./LocationDetails.tsx";
 import AddLocationModal from "./AddLocationModal.tsx";
 
 interface LocationProps {
 	coordinator: Coordinator;
 	setActiveScreen: Dispatch<SetStateAction<ActiveScreen>>;
+}
+
+export function addOneHour(timeStr: string): string | null {
+	if (!timeStr) return null;
+
+	const [hoursStr, minutesStr] = timeStr.split(':');
+	const hours = parseInt(hoursStr);
+	const minutes = parseInt(minutesStr);
+
+	if (Number.isNaN(hours) || Number.isNaN(minutes)) return null;
+
+	const nextHour = (hours + 1) % 24;
+	return `${nextHour.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
 }
 
 export default function Locations({ coordinator, setActiveScreen }: LocationProps) {

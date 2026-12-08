@@ -22,17 +22,6 @@ impl MigrationTrait for Migration {
                 .to_owned()
         ).await?;
 
-        manager.create_index(
-            Index::create()
-                .unique()
-                .name("idx-household-identifier")
-                .table(Household::Table)
-                .col(Household::LastName)
-                .col(Household::PhoneNumber)
-                .col(Household::ZipCode)
-                .to_owned()
-        ).await?;
-
         manager.create_table(
             Table::create()
                 .table(Location::Table)
@@ -83,19 +72,6 @@ impl MigrationTrait for Migration {
                 .to_owned()
         ).await?;
 
-        manager.create_index(
-            Index::create()
-                .unique()
-                .name("idx-time_block-unique_slots")
-                .table(TimeBlock::Table)
-                .col(TimeBlock::LocationId)
-                .col(TimeBlock::TaxYear)
-                .col(TimeBlock::DayOfWeek)
-                .col(TimeBlock::StartTime)
-                .col(TimeBlock::EndTime)
-                .to_owned()
-        ).await?;
-
         manager.create_table(
             Table::create()
                 .table(Exception::Table)
@@ -115,16 +91,6 @@ impl MigrationTrait for Migration {
                         .on_delete(ForeignKeyAction::Cascade)
                         .on_update(ForeignKeyAction::Cascade)
                 )
-                .to_owned()
-        ).await?;
-
-        manager.create_index(
-            Index::create()
-                .unique()
-                .name("idx-exception-location_day")
-                .table(Exception::Table)
-                .col(Exception::LocationId)
-                .col(Exception::Day)
                 .to_owned()
         ).await?;
 
@@ -154,16 +120,6 @@ impl MigrationTrait for Migration {
                         .on_delete(ForeignKeyAction::Cascade)
                         .on_update(ForeignKeyAction::Cascade)
                 )
-                .to_owned()
-        ).await?;
-
-        manager.create_index(
-            Index::create()
-                .name("idx-appointment-slot")
-                .table(Appointment::Table)
-                .col(Appointment::TimeBlockId)
-                .col(Appointment::Date)
-                .col(Appointment::Status)
                 .to_owned()
         ).await?;
 

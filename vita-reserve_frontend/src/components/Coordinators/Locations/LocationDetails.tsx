@@ -1,9 +1,11 @@
-import type {BulkLocation, Coordinator, Location, TimeBlock} from "../../../types.ts";
-import {useEffect, useState} from "react";
-import {useDisclosure} from "@mantine/hooks";
-import {vitaApi} from "../../../api/vitaApi.ts";
-import {Group, Loader, Stack, Title, Text, Modal, Button, Tabs} from "@mantine/core";
+import type { BulkLocation, Coordinator, Exception, Location, TimeBlock } from "../../../types.ts";
+import { Group, Loader, Stack, Title, Text, Modal, Button, Tabs } from "@mantine/core";
+import { vitaApi } from "../../../api/vitaApi.ts";
+import ExceptionsTab from "./ExceptionsTab.tsx";
 import TimeBlocksTab from "./TimeBlocksTab.tsx";
+import { useDisclosure } from "@mantine/hooks";
+import { useEffect, useState } from "react";
+import {notifications} from "@mantine/notifications";
 
 interface LocationDetailProps {
     location: BulkLocation;
@@ -29,7 +31,17 @@ export default function LocationDetails({
 			.then((data) => {
 				if (!cancelled) setLocationDetails(data);
 			})
-			.catch((err) => console.error(err))
+			.catch((err) => {
+				console.error(err);
+
+				const code = err instanceof Error ? err.message : "Unknown Error";
+
+				notifications.show({
+					color: "red",
+					title: `Error Retrieving Location Details (${code})`,
+					message: "There was an error retrieving the location details. Please try again later."
+				})
+			})
 			.finally(() => {
 				if (!cancelled) setIsLoading(false)
 			});
@@ -45,14 +57,51 @@ export default function LocationDetails({
 			if (success) {
 				closeConfirmation()
 				onDeleted(location.id);
+
+				notifications.show({
+					color: "green",
+					title: "Location Deleted",
+					message: "Successfully deleted the location"
+				})
 			}
-		} catch (err) { console.error(err) } finally { setIsDeleting(false) }
+		} catch (err) {
+			console.log(err);
+
+			const code = err instanceof Error ? err.message : "Unknown Error";
+
+			notifications.show({
+				color: "red",
+				title: `Delete Location Error (${code})`,
+				message: "There was an error while deleting the location. Please try again later."
+			})
+		} finally { setIsDeleting(false) }
 	}
 
 	const handleTimeBlockAdded = (created: TimeBlock) => {
 		setLocationDetails((prev) => ({
 			...prev,
 			time_blocks: [...(prev.time_blocks ?? []), created]
+		}))
+	}
+
+	const handleTimeBlockDeleted = (id: number) => {
+		setLocationDetails((prev) => ({
+			...prev,
+			time_blocks: prev.time_blocks.filter((timeBlock) => timeBlock.id != id)
+		}))
+	}
+
+	const handleExceptionAdded = (created: Exception) => {
+		setLocationDetails((prev) => ({
+			...prev,
+			exceptions: [...(prev.exceptions ?? []), created]
+		}))
+	}
+
+	const handleExceptionDeleted = (id: number) => {
+		setLocationDetails((prev) => ({
+			...prev,
+			exceptions: prev.exceptions.filter((exception) => exception.id != id)
 		}))
 	}
 
@@ -98,13 +147,13 @@ export default function LocationDetails({
 								</Stack>
 							</Modal>
 
-							<Button variant="default" c="red" onClick={openConfirmation}>
+							<Button variant="default" c="red" onClick={openConfirmation} style={{cursor: "pointer"}}>
 								Delete Location
 							</Button>
 						</>
 					)}
 
-					<Button variant="default" onClick={onBack}>
+					<Button variant="default" onClick={onBack} style={{cursor: "pointer"}}>
 						{canGoBackToList ? "Back to All Locations" : "Back to Dashboard"}
 					</Button>
 				</Group>
@@ -117,15 +166,23 @@ export default function LocationDetails({
 
 			<Tabs defaultValue="timeblocks">
 				<Tabs.List>
-					<Tabs.Tab value="timeblocks">Time Blocks</Tabs.Tab>
-					<Tabs.Tab value="exceptions">Exceptions</Tabs.Tab>
+					<Tabs.Tab value="timeblocks" style={{cursor: "pointer"}}>Time Blocks</Tabs.Tab>
+					<Tabs.Tab value="exceptions" style={{cursor: "pointer"}}>Exceptions</Tabs.Tab>
 				</Tabs.List>
 
 				<Tabs.Panel value="timeblocks" pt="sm">
 					<TimeBlocksTab
 						locationId={location.id}
-						timeBlocks={locationDetails?.time_blocks}
+						timeBlocks={locationDetails.time_blocks ?? []}
 						onAdded={handleTimeBlockAdded}
+						onDeleted={handleTimeBlockDeleted}
+					/>
+				</Tabs.Panel>
+				<Tabs.Panel value="exceptions" pt="sm">
+					<ExceptionsTab
+						location={locationDetails}
+						onAdded={handleExceptionAdded}
+						onDeleted={handleExceptionDeleted}
 					/>
 				</Tabs.Panel>
 

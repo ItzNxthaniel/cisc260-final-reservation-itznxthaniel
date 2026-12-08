@@ -1,5 +1,13 @@
 import type {NewTimeBlockPayload, TimeBlock} from "../../../types.ts";
+import { DateInput, TimeInput, TimeValue } from "@mantine/dates";
+import { vitaApi } from "../../../api/vitaApi.ts";
+import { TrashIcon } from "@phosphor-icons/react";
+import { useDisclosure } from "@mantine/hooks";
+import { useState } from "react";
+import { addOneHour } from "./";
+import dayjs from "dayjs";
 import {
+	ActionIcon,
 	Anchor,
 	Badge,
 	Button,
@@ -13,16 +21,13 @@ import {
 	Table,
 	Text
 } from "@mantine/core";
-import {DateInput, TimeInput, TimeValue} from "@mantine/dates";
-import dayjs from "dayjs";
-import {useDisclosure} from "@mantine/hooks";
-import {vitaApi} from "../../../api/vitaApi.ts";
-import {useState} from "react";
+import {notifications} from "@mantine/notifications";
 
 interface TimeBlocksTabProps {
 	locationId: number;
 	timeBlocks: TimeBlock[];
 	onAdded: (created: TimeBlock) => void;
+	onDeleted: (id: number) => void;
 }
 
 const INITIAL_NEW_TIMEBLOCK: NewTimeBlockPayload = {
@@ -44,24 +49,11 @@ const DAY_OF_WEEK_OPTIONS = [
 	{ value: '6', label: 'Saturday' }
 ];
 
-function addOneHour(timeStr: string): string | null {
-	if (!timeStr) return null;
-
-	const [hoursStr, minutesStr] = timeStr.split(':');
-	const hours = parseInt(hoursStr);
-	const minutes = parseInt(minutesStr);
-
-	if (Number.isNaN(hours) || Number.isNaN(minutes)) return null;
-
-	const nextHour = (hours + 1) % 24;
-	return `${nextHour.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-}
-
-export default function TimeBlocksTab({ locationId, timeBlocks, onAdded }: TimeBlocksTabProps) {
+export default function TimeBlocksTab({ locationId, timeBlocks, onAdded, onDeleted }: TimeBlocksTabProps) {
 	const [ newTimeBlock, setNewTimeBlock ] = useState<NewTimeBlockPayload>(INITIAL_NEW_TIMEBLOCK);
 	const [ isSubmittingTimeBlock, setIsSubmittingTimeBlock ] = useState<boolean>(false);
-	const [timeBlockAddOpened, {open: openTimeBlockAdd, close: closeTimeBlockAdd}] = useDisclosure(false);
-
+	const [ isDeletingTimeBlock, setIsDeletingTimeBlock ] = useState<boolean>(false);
+	const [ timeBlockAddOpened, {open: openTimeBlockAdd, close: closeTimeBlockAdd} ] = useDisclosure(false);
 
 	const handleAddTimeBlock = async () => {
 		if (!locationId) return;
@@ -74,12 +66,52 @@ export default function TimeBlocksTab({ locationId, timeBlocks, onAdded }: TimeB
 				onAdded(created);
 				setNewTimeBlock(INITIAL_NEW_TIMEBLOCK);
 				closeTimeBlockAdd();
+
+				notifications.show({
+					color: "green",
+					title: "Time Block Created",
+					message: "Successfully created a new time block for this location."
+				})
 			}
-		} catch (error) {
-			console.error(error);
+		} catch (err) {
+			console.error(err);
+
+			const code = err instanceof Error ? err.message : "Unknown Error";
+
+			notifications.show({
+				color: "red",
+				title: `Time Block Creation Error (${code})`,
+				message: "There was an error while creating a time block. Please try again later."
+			})
 		} finally {
 			setIsSubmittingTimeBlock(false);
 		}
+	}
+
+	const handleDeleteTimeBlock = async (timeBlockId: number) => {
+		setIsDeletingTimeBlock(true);
+		try {
+			const deleted = await vitaApi.deleteTimeblock(locationId, timeBlockId);
+			if (deleted) {
+				onDeleted(deleted.id);
+
+				notifications.show({
+					color: "green",
+					title: "Deleted Time Block",
+					message: "Time block has been successfully deleted."
+				})
+			}
+		} catch (err) {
+			console.error(err)
+
+			const code = err instanceof Error ? err.message : "Unknown Error";
+
+			notifications.show({
+				color: "red",
+				title: `Time Block Deletion Error (${code})`,
+				message: "There was an error while deleting the time block. Please try again later."
+			})
+		} finally { setIsDeletingTimeBlock(false) }
 	}
 
 	const handleAddClose = () => {
@@ -89,7 +121,7 @@ export default function TimeBlocksTab({ locationId, timeBlocks, onAdded }: TimeB
 
 	return (
 		<>
-			<Modal size="lg" opened={timeBlockAddOpened} onClose={handleAddClose} title="Add Time Block: " centered>
+			<Modal size="lg" opened={timeBlockAddOpened} onClose={handleAddClose} title="Add Time Block:" centered>
 				<Stack gap="sm">
 					<Select
 						withAsterisk
@@ -214,7 +246,7 @@ export default function TimeBlocksTab({ locationId, timeBlocks, onAdded }: TimeB
 				): (
 					<Stack gap="sm">
 						<Group justify="flex-end">
-							<Button variant="default" onClick={openTimeBlockAdd}>
+							<Button variant="default" onClick={openTimeBlockAdd} style={{cursor: "pointer"}}>
 								Add Time Block
 							</Button>
 						</Group>
@@ -228,6 +260,7 @@ export default function TimeBlocksTab({ locationId, timeBlocks, onAdded }: TimeB
 									<Table.Th>Tax Year</Table.Th>
 									<Table.Th>Start Date</Table.Th>
 									<Table.Th>End Date</Table.Th>
+									<Table.Th>Delete</Table.Th>
 								</Table.Tr>
 							</Table.Thead>
 
@@ -261,6 +294,17 @@ export default function TimeBlocksTab({ locationId, timeBlocks, onAdded }: TimeB
 										) : (
 											<Badge color="gray" variant="light">Ongoing</Badge>
 										)}
+										</Table.Td>
+										<Table.Td>
+											<ActionIcon
+												variant="light"
+												color="red"
+												loading={isDeletingTimeBlock}
+												onClick={() => handleDeleteTimeBlock(timeBlock.id)}
+												style={{cursor: 'pointer'}}
+											>
+												<TrashIcon size={16}/>
+											</ActionIcon>
 										</Table.Td>
 									</Table.Tr>
 								))}

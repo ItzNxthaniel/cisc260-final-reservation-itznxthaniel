@@ -7,9 +7,7 @@ use sea_orm::entity::prelude::*;
 pub struct Model {
     #[sea_orm(primary_key)]
     pub id: i64,
-    #[sea_orm(unique_key = "location_day")]
     pub location_id: i64,
-    #[sea_orm(unique_key = "location_day")]
     pub day: Date,
     pub start_time: Time,
     pub end_time: Time,

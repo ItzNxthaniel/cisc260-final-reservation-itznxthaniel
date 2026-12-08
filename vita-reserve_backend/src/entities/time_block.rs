@@ -7,17 +7,12 @@ use sea_orm::entity::prelude::*;
 pub struct Model {
     #[sea_orm(primary_key)]
     pub id: i64,
-    #[sea_orm(unique_key = "unique_slots")]
     pub location_id: i64,
-    #[sea_orm(unique_key = "unique_slots")]
     pub start_time: Time,
-    #[sea_orm(unique_key = "unique_slots")]
     pub end_time: Time,
-    #[sea_orm(unique_key = "unique_slots")]
     pub day_of_week: i16,
     pub start_day: Option<Date>,
     pub end_day: Option<Date>,
-    #[sea_orm(unique_key = "unique_slots")]
     pub tax_year: Option<i64>,
 }
 

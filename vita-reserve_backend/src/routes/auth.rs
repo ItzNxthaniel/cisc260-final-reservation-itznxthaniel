@@ -34,8 +34,7 @@ struct DiscordTokenResponse {
 
 #[derive(Deserialize)]
 struct DiscordUserResponse {
-    id: String,
-    email: String,
+    id: String
 }
 
 #[derive(Serialize, Deserialize)]

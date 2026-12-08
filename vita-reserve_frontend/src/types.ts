@@ -5,15 +5,15 @@ export interface BookingFormData {
     hasDisability: boolean;
     isVeteran: boolean;
 
-    locationId: number | null;
-    timeBlockId: number | null;
-
     firstName: string;
     lastName: string;
     phoneNumber: string;
     zipCode: string;
 
     selectedDate: string | null;
+	locationId: number | null;
+	timeBlockId: number | null;
+	taxYear: number;
 }
 
 export interface ScreeningPayload {
@@ -43,9 +43,9 @@ export interface TimeBlock {
 
 export interface Exception {
 	id: number,
-	date: String,
-	start_time: String,
-	end_time: String,
+	day: string,
+	start_time: string,
+	end_time: string,
 	closed: boolean,
 	capacity: number,
 }
@@ -66,6 +66,7 @@ export interface NewLocationPayload {
 }
 
 export type NewTimeBlockPayload = Omit<TimeBlock, 'id'>;
+export type NewExceptionPayload = Omit<Exception, 'id'>;
 
 export interface Coordinator {
 	discord_id: string;
@@ -82,3 +83,23 @@ export interface AddCoordinatorPayload {
 }
 
 export type UpdateCoordinatorPayload = AddCoordinatorPayload;
+
+export interface TimeBlockAvailability {
+	id: number;
+	start_time: string;
+	end_time: string;
+	max_capacity: number;
+	booked_count: number;
+	remaining_capacity: number;
+}
+
+export interface NewAppointmentPayload {
+	location_id: number;
+	time_block_id: number;
+	selected_date: string;
+	first_name: string;
+	last_name: string;
+	phone_number: string;
+	zip_code: string;
+	tax_year: number
+}

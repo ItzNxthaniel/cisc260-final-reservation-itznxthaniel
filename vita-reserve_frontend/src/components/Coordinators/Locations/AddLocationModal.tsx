@@ -1,7 +1,8 @@
-import {Button, Group, Modal, NumberInput, Stack, TextInput} from "@mantine/core";
+import { Button, Group, Modal, NumberInput, Stack, TextInput } from "@mantine/core";
 import type { BulkLocation, NewLocationPayload } from "../../../types.ts";
+import { vitaApi } from "../../../api/vitaApi.ts";
 import { useState } from "react";
-import {vitaApi} from "../../../api/vitaApi.ts";
+import {notifications} from "@mantine/notifications";
 
 interface AddLocationModalProps {
 	opened: boolean;
@@ -29,11 +30,28 @@ export default function AddLocationModal({ opened, onClose, onCreated }: AddLoca
 
 		try {
 			const created = await vitaApi.newLocation(newLocation);
+
 			if (created) {
+				notifications.show({
+					color: "green",
+					title: "New Location Created",
+					message: `${created.name} was successfully created.`
+				})
+
 				onCreated(created);
 				handleClose();
 			}
-		} catch (err) { console.error(err); } finally { setIsSubmitting(false); }
+		} catch (err) {
+			console.error(err);
+
+			const code = err instanceof Error ? err.message : "Unknown Error";
+
+			notifications.show({
+				color: "red",
+				title: `Creation Error (${code})`,
+				message: "There was an error while creating the location. Please try again.",
+			})
+		} finally { setIsSubmitting(false); }
 	}
 
 	const isInvalid =

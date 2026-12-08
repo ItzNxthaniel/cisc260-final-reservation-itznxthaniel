@@ -4,8 +4,18 @@ import type {
 	NewLocationPayload,
 	Coordinator,
 	ScreeningPayload,
-	NewTimeBlockPayload, TimeBlock
+	NewTimeBlockPayload, TimeBlock, NewExceptionPayload, Exception, TimeBlockAvailability, NewAppointmentPayload
 } from "../types.ts";
+
+export class ApiError extends Error {
+	code: number;
+
+	constructor(message: string, code: number) {
+		super(message);
+		this.name = "ApiError";
+		this.code = code;
+	}
+}
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
     const res = await fetch(url, {
@@ -14,8 +24,19 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     });
 
     if (!res.ok) {
-        throw new Error(`Request failed with status ${res.status}`);
+		let errorMessage = `API error (${res.status}) on ${url}`;
+
+		try {
+			const errData = (await res.json()) as { error?: string; status?: number };
+			if (errData.error) errorMessage = errData.error;
+		} catch {
+  			errorMessage = await res.text();
+		}
+    
+        throw new ApiError(errorMessage, res.status);
     }
+    
+    if (res.status === 204) return {} as T;
 
     return await res.json();
 }
@@ -52,5 +73,33 @@ export const vitaApi = {
 		request<TimeBlock>(`/api/locations/${location_id}/timeblocks`, {
 			method: 'POST',
 			body: JSON.stringify(payload)
-		})
+		}),
+
+	deleteTimeblock: (location_id: number, id: number) =>
+		request<{id: number}>(`/api/locations/${location_id}/timeblocks/${id}`, { method: 'DELETE' }),
+
+	newException: (location_id: number, payload: NewExceptionPayload) =>
+		request<Exception>(`/api/locations/${location_id}/exceptions`, {
+				method: 'POST',
+				body: JSON.stringify(payload)
+			}),
+
+	deleteException: (location_id: number, id: number) =>
+		request<{id: number}>(`/api/locations/${location_id}/exceptions/${id}`, { method: 'DELETE' }),
+
+	peekAvailability: (month: string) =>
+		request<{available_dates: string[]}>(`/api/availability/peek?date=${month}`),
+
+	getAvailableLocations: (date: String) =>
+		request<{locations: BulkLocation[]}>(`/api/availability?date=${date}`).then((d) => d.locations),
+
+	getAvailableSlots: (location_id: number, date: string) =>
+		request<{slots: TimeBlockAvailability[]}>(`/api/availability/slots?location_id=${location_id}&date=${date}`)
+			.then((d) => d.slots),
+
+	scheduleAppointment: (payload: NewAppointmentPayload) =>
+		request<{id: number}>(`/api/appointments`, {
+				method: 'POST',
+				body: JSON.stringify(payload)
+			})
 }

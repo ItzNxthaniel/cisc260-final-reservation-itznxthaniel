@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { Group, Paper, Stack, Title, Text } from "@mantine/core";
+import { useState } from "react";
 import type { Coordinator } from "../../types.ts";
-import { Coordinators } from "./";
+import Coordinators from "./Coordinators.tsx";
 import Locations from "./Locations";
 import { useApiQuery } from "../../api/useApiQuery.ts";
 import { vitaApi } from "../../api/vitaApi.ts";

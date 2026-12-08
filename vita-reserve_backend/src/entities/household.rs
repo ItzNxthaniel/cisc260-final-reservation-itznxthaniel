@@ -7,11 +7,8 @@ use sea_orm::entity::prelude::*;
 pub struct Model {
     #[sea_orm(primary_key)]
     pub id: i64,
-    #[sea_orm(unique_key = "identifier")]
     pub last_name: String,
-    #[sea_orm(unique_key = "identifier")]
     pub phone_number: String,
-    #[sea_orm(unique_key = "identifier")]
     pub zip_code: String,
 }
 

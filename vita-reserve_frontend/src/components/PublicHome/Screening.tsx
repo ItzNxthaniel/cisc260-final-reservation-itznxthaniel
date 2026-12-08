@@ -1,18 +1,18 @@
 import { Stack, Group, Select, Checkbox, Button, Text } from '@mantine/core';
 import type { BookingFormData } from '../../types.ts';
 import type { Dispatch, SetStateAction } from "react";
-import { type BookingError } from "./BookingWizard.tsx";
+import { type BookingResponse } from "./BookingWizard.tsx";
 import { vitaApi } from "../../api/vitaApi.ts";
 
 interface Step1Props {
     formData: BookingFormData;
     updateFormData: (newFields: Partial<BookingFormData>) => void;
     setIsLoading: Dispatch<SetStateAction<boolean>>;
-    setBookingError: Dispatch<SetStateAction<BookingError | null>>;
+    setBookingResponse: Dispatch<SetStateAction<BookingResponse | null>>;
     onNext: () => void;
 }
 
-export default function Screening({ formData, updateFormData, setIsLoading, setBookingError, onNext }: Step1Props) {
+export default function Screening({ formData, updateFormData, setIsLoading, setBookingResponse, onNext }: Step1Props) {
     const isComplete =
         formData.incomeRange !== null &&
         formData.ageRange !== null &&
@@ -20,7 +20,7 @@ export default function Screening({ formData, updateFormData, setIsLoading, setB
 
     const handleSubmit = async () => {
         setIsLoading(true);
-        setBookingError(null);
+	    setBookingResponse(null);
 
         try {
             const eligible  = await vitaApi.checkScreening(
@@ -36,7 +36,7 @@ export default function Screening({ formData, updateFormData, setIsLoading, setB
             if (eligible) {
                 onNext()
             } else {
-                setBookingError({
+                setBookingResponse({
                     title: "You are not eligible for VITA services.",
                     color: "red",
                     message: "Please contact your local VITA site for more information."
@@ -44,7 +44,7 @@ export default function Screening({ formData, updateFormData, setIsLoading, setB
             }
         } catch (err) {
             console.log(err);
-            setBookingError({
+	        setBookingResponse({
                 title: "Internal Server Error",
                 color: "orange",
                 message: "An error occurred while checking eligibility."

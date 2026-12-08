@@ -42,6 +42,7 @@ async fn main() {
         .nest("/locations", routes::locations::locations_routes())
         .nest("/coordinators", routes::coordinators::coordinators_routes())
         .nest("/appointments", routes::appointments::appointments_routes())
+        .nest("/availability", routes::availability::availability_routes())
         .layer(cors)
         .with_state(state);
 
